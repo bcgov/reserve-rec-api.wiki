@@ -1,6 +1,6 @@
 Team Osprey is endeavouring to determine a Minimum Viable Dataset for the backcountry reservation component of the PRDT Project. This document is a first pass at that MVD and is intended to be iterated on. 
 
-### Goal
+## Goal
 The goal of this document is to outline the datapoints that will most likely be necessary to move forward with the backcountry reservation component. If the new reservation wishes to support a certain 'experience', _ie_ allowing users to reserve a tentpad in the Garibaldi backcountry, then the experience must satisfy all mandatory datapoints of the MVD.
 
 ## Minimum Viable Dataset
