@@ -222,7 +222,7 @@ The purpose of 'Cam zones' is twofold:
 ### Protected Area Properties
 |**Property Name**|**Property Type**|**Definition**|**Mandatory?**|
 |---|---|---|---|
-|pk|`String`|'protectedArea'|Y|
+|pk|`String`|'place::protectedArea'|Y|
 |sk|`String`|<orcs>|Y|
 |orcs|`Number`|The orcs number of the parent park of the place|N|
 |displayName|`String`|Display name synced from name data register|Y|
@@ -243,6 +243,10 @@ sk: 9398
 All places (Cam zones) inherit the properties from [base data type](#base-data-properties).
 |**Property Name**|**Property Type**|**Definition**|**Mandatory?**|
 |---|---|---|---|
+|pk|`String`|'place::<orcs>'|Y|
+|sk|`String`|<placeType>::<placeId>|Y|
+|placeType|`String`|The type of place, ie 'protectedArea', 'campground', etc|Y|
+|placeId|`Number`|The identifier for the placeType within the place. If placeType is `protectedArea`, this field is not present (`orcs` serves the same purpose)|Y|
 |orcs|`Number`|The orcs number of the parent park of the place|N|
 |address|`String`|Address of the place|N|
 |location|`GeoJSON`|Valid geoJSON (geoPoint) describing the geospatial features of the place|N|
