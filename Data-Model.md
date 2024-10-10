@@ -213,11 +213,7 @@ Places are geospatial entities with a somewhat fixed, physical extension. They c
 
 Each place must have a point representation if it is not already defined by a point. For polygons, this may be the centroid. For polylines, this may be a midpoint or a terminal point on the line (like a trailhead) that best represents the place. This point is used to determine several things, like the location where icons will be rendered for the place and which timezone the place belongs to.
 
-At the point of writing, we only have authoritative information on protected areas as places, but a need for some intermediate place type has been identified (aka Cam zones).
-
-The purpose of 'Cam zones' is twofold:
- - To identify groups of inventory that are relevant to one another, for example grouping all the tentpads in a single campground, especially if the protected area is listed to have multiple campgrounds within them.
- - To provide additional search references for end users when they are trying to identify what they do. For example: A user who wants to visit Sombrio Beach might search for 'Sombrio Beach', instead of 'Juan de Fuca'.
+Protected Areas are a special kind of place as their ORCS identifier serves as a backbone for all nested data. Protected Areas are the highest level of grouping in this data model. 
 
 ### Protected Area Properties
 |**Property Name**|**Property Type**|**Definition**|**Mandatory?**|
@@ -227,7 +223,6 @@ The purpose of 'Cam zones' is twofold:
 |orcs|`Number`|The orcs number of the parent park of the place|N|
 |displayName|`String`|Display name synced from name data register|Y|
 |legalName|`String`|Legal name synced from name data register|Y|
-|location|`GeoJSON`|Protected area centroid, synced from CMS|N|
 |boundary|`GeoJSON`|Valid geoJSON (geoPolygon) synced from Tantalis (only available in OpenSearch)|N|
 |timezone|`String` or `Enum`|The IANA string timezone identifier of the place|Y|
 |mapZoom|`Number`|Zoom level at which the item appears on a map|N|
@@ -239,6 +234,12 @@ pk: protectedArea
 sk: 9398
 ```
 
+At the point of writing, we only have authoritative information on protected areas as places, but a need for some intermediate place type has been identified (aka Cam zones).
+
+The purpose of 'Cam zones' is twofold:
+ - To identify groups of inventory that are relevant to one another, for example grouping all the tentpads in a single campground, especially if the protected area is listed to have multiple campgrounds within them.
+ - To provide additional search references for end users when they are trying to identify what they do. For example: A user who wants to visit Sombrio Beach might search for 'Sombrio Beach', instead of 'Juan de Fuca'.
+
 ### Place Data Properties
 All places (Cam zones) inherit the properties from [base data type](#base-data-properties).
 |**Property Name**|**Property Type**|**Definition**|**Mandatory?**|
@@ -246,10 +247,9 @@ All places (Cam zones) inherit the properties from [base data type](#base-data-p
 |pk|`String`|'place::`<orcs>`'|Y|
 |sk|`String`|'`<placeType>`::`<placeId>`'|Y|
 |placeType|`String`|The type of place, ie 'protectedArea', 'campground', etc|Y|
-|placeId|`Number`|The identifier for the placeType within the place. If placeType is `protectedArea`, this field is not present (`orcs` serves the same purpose)|Y|
+|placeId|`Number`|The identifier for the placeType within the place.|Y|
 |orcs|`Number`|The orcs number of the parent park of the place|N|
 |address|`String`|Address of the place|N|
-|location|`GeoJSON`|Valid geoJSON (geoPoint) describing the geospatial features of the place|N|
 |boundary|`GeoJSON`|Valid geoJSON (geoPolygon) describing the geospatial features of the place|N|
 |parentPlace|`Place`|The key of the immediate parent of the place|N|
 |timezone|`String` or `Enum`|The IANA string timezone identifier of the place|Y|
