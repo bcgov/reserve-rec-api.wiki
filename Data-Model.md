@@ -162,8 +162,8 @@ High cardinality enables DynamoDB to decouple the size of the database from its 
 ### Geozone Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
-|pk|`String`|geozone::\<gzCollectionId>|'subarea::bcparks::7'|
-|sk|`String`|\<subareaId>|'1'|
+|pk|`String`|geozone::\<gzCollectionId>|'geozone::bcparks::7'|
+|sk|`String`|\<geozoneId>|'1'|
 |gzCollectionId|`String`|See [geozone collections](#geozone-collections)|'bcparks::7`
 |orcs|`Number`|The ORCS number of the parent protected area, if applicable|7|
 |displayName|`String`|Display name for the geozone|'Cheakamus Lake Area'|
