@@ -2,8 +2,8 @@
 This project uses AWS CDK to package and deploy code infrastructure. 
 
 After cloning this repository into the directory of choosing, ensure the the following are installed:
-* The [`AWS CLI`](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-* [AWS SAM](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
+* The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+* [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
 * [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/getting_started.html).
 	```
 	yarn add -g aws-cli
