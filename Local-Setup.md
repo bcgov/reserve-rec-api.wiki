@@ -1,4 +1,4 @@
-## Local Setup
+## Local Setup with AWS CDK
 This project uses AWS CDK to package and deploy code infrastructure. 
 
 After cloning this repository into the directory of choosing, ensure the the following are installed:
