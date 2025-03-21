@@ -392,7 +392,7 @@ Booking policies define how inventory is made available to users and how users a
 |closeBookingTime|`Time`|The time of day after which a user is no longer permitted to book for that day|`{hour: 18}`|
 |checkInTime|`Time`|The time of day after which a user is permitted to check in to their inventory|`{hour: 14, minute: 30}`|
 |checkOutTime|`Time`|The time of day after which a user must have vacated/given up their inventory|`{hour: 11}`|
-|noShowTime|`Time`|The time of day after which a user is considered to have no-showed if they have not already checked in.|`{hour: 13}`|
+|noShowTime|`Time`|Duration after the reservation start day begins (at 00:00), after which the user is considered a no-show|`{hours: 37}`|
 |allDatesBookedIntervals|[`Interval`]|Intervals of dates within which a user cannot book a portion of dates - that is, if any date of their booking coincides with a date in `allDatesBookedIntervals`, they must also book all of the other dates within the `Interval`. Common on holiday weekends.|`[2025-06-28,2025-06-29, 2025-06-30, 2025-07-01]`|
 
 ### Change Policies
