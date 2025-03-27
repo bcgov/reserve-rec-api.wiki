@@ -421,6 +421,7 @@ Fee policies define how users are charged for their inventory, and if/how they a
 |unitChangeFee|`Number`|The change fee per unit of inventory, in dollars (for rates dependent on inventory quantity)|6|
 |baseReservationFee|`Number`|The base transaction fee, in dollars (for flat rates)|6|
 |unitReservationFee|`Number`|Fee per unit of inventory in the transaction, in dollars (for rates dependent on inventory quantity)|6|
+|feeRegisterKey|`Primary Key`|The `pk` and `sk` from Fee Register that corresponds to this fee policy|`{'pk': 'FEES::7', 'sk': 'Cheakamus Lake Campground::Backcountry Camping::Child'}`|
 
 ### Party Policies
 Party policies dictate how user's camping parties are allowed to be composed. They limit the number of people in the party and how many people are allowed to be allotted per unit inventory.
