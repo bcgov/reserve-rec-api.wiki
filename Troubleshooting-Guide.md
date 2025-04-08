@@ -47,4 +47,4 @@ Failed to calculate the hash of resource <..user/path/reserve-rec-cdk/cdk.out/as
 ```
 
 **Solution**
-See the [solutions](#local-cdk-api-deployment-general---errors) for general local CDK API errors.
+See the [solutions](#local-cdk-api-deployment---general-errors) for general local CDK API errors.
