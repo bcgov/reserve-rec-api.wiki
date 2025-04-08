@@ -28,3 +28,23 @@ When deleting an API Gateway resource, stack deploy fails on occasion such that 
 2. Go into API Gateway and manually recreate the resource `/stage/resourcePath`.
 3. Redeploy the stack - by re-running the GH Action, for example.
 4. If redeploy successful, go back into API Gateway and manually delete the resource `/stage/resourcePath`.
+
+## Local CDK API deployment - General errors
+
+There are many places where deploying the API locally can trip up, so here is a general list of troubleshooting strategies that may help solve spurious errors:
+
+ - Run `cdk synth && sam local start-api -t <path/to/sam/template>` with no other arguments at least once. Many of the `yarn` shorthand scripts that are included in `package.json` ignore certain steps that are cumbersome when developing locally, but still need to be run every so often. One example is the argument `--skip-pull-image`, which is included in `yarn start`, that tells the script to ignore looking for and downloading the latest SAM Docker image. If this image has not been downloaded previously (the local API has not been run before) or if it has been updated and is now out of date, spurious errors may arise.
+- Delete `cdk.out` and re-run `cdk synth`. 
+
+## Local CDK API deployment: 'Failed to calculate the hash of resource <cdk.out/asset>'
+
+**Problem** 
+
+When running `yarn start` and calling and endpoint, the server responds with `502` and the following error:
+
+```bash
+Failed to calculate the hash of resource <..user/path/reserve-rec-cdk/cdk.out/asset.xxx>
+```
+
+**Solution**
+See the [solutions](#local-cdk-api-deployment-general-errors) for general local CDK API errors.
