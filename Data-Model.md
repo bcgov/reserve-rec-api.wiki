@@ -135,6 +135,8 @@ Also known as 'parks' these data types are the backbone of the data model and ar
 |version|`Number`|Data revision (meta)|1|
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
 |lastUpdated|`DateTime`|Timestamp of last update in UTC (meta)|`2024-11-15T00:00:000Z`|
+|adminNotes|`String`|Administrator notes to describe the data, will not be surfaced to the public|'This is an admin note'|
+|searchTerms|`String`|Comma-separated list of terms OpenSearch can use to link searches to this data item|'Term 1, Term 2'|
 
 ## Geozones
 A geozone is a physical region within a park defined by a bounding box that groups [**facilities**](#facilities) and/or [**activities**](#activities) (and other future geolocated data concepts) that are interrelated. [**Protected areas**](#protectedareas) can be large and have vast areas with no features of interest. Geozones are spatial regions of the province that focus on areas of interest. They can be used for a variety of functions: for the public, geozones can group together facilities and activities that are all related to a common experience, like all the trails and campgrounds within Strathcona Park that relate to the Bedwell and Cream lakes experience. For administrative users, geozones can group together features that are all managed by the same bundle. Geozones vary in size, but efforts are made to group interrelated features such that they can all be viewed on the same map while retaining enough detail to accurately convey relationships in distance, size, and proximity. They can be used to create powerful and highly customized data searching and collecting experiences.
@@ -149,22 +151,24 @@ In the example above, the collection of all geozones across all protected areas 
 Geozones are partitioned based on their geozone collection to maintain higher cardinality in DynamoDB. The `pk` structure of a BC Parks geozone collection may look something like:
 
 ```
-pk: geozone::bcparks::7
+pk: geozone::bcparks_7
 ```
 Querying for the above will cheaply return all geozones relating to `orcs=7` (Garibaldi Park), allowing front ends to create home pages for protected areas that easily route into areas of the protected area that users actually care about. 
 
 A user with an account may want to define custom geozones for geospatial areas that are interesting only to them. DynamoDB can partition these geozones into their own geozone collections that may look something like:
 ```
-pk: geozone::user::<userId>
+pk: geozone::user_<userId>
 ```
 High cardinality enables DynamoDB to decouple the size of the database from its ability to quickly and efficiently return queries. In other words, it improves scalability. 
+
+Note that the collection ID may not have characters typically reserved in URLs. as the `gzCollectionId` will be used in API URLs.
 
 ### Geozone Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|geozone::\<gzCollectionId>|'geozone::bcparks::7'|
 |sk|`String`|\<geozoneId>|'1'|
-|gzCollectionId|`String`|See [geozone collections](#geozone-collections)|'bcparks::7`
+|gzCollectionId|`String`|See [geozone collections](#geozone-collections)|'bcparks_7`
 |orcs|`Number`|The ORCS number of the parent protected area, if applicable|7|
 |displayName|`String`|Display name for the geozone|'Cheakamus Lake Area'|
 |description|`String`|Description of the geozone|'Describes the Cheakamus Lake area'|
@@ -183,22 +187,31 @@ High cardinality enables DynamoDB to decouple the size of the database from its 
 |version|`Number`|Data revision (meta)|1|
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
 |lastUpdated|`DateTime`|Timestamp of last update in UTC (meta)|`2024-11-15T00:00:000Z`|
+|adminNotes|`String`|Administrator notes to describe the data, will not be surfaced to the public|'This is an admin note'|
+|searchTerms|`String`|Comma-separated list of terms OpenSearch can use to link searches to this data item|'Term 1, Term 2'|
 
 ## Facilities
 A facility is a specific physical location defined by a geographical latitude and longitude. This makes a facility similar in definition to a  [**geozone**](#geozone), but on a more granular scale. They typically refer to a man-made feature like a trail, parking-lot, campground, or viewpoint, but they may be used in the future to also refer to a natural feature like a lake or mountain. They generally support  [**activities**](#activities) that park users may be interested in and usually refer to the location where the user can enjoy such activities. One facility may support none-to-many activities. Users may need permission to visit, stay at, or otherwise use certain facilities. 
 
 Similar to geozones, facilities may have some similarities to preexisting data concepts within BC Parks, but they are entirely their own concept within this data model.
 
+#### Facility Collections
+Like [geozone collections](#geozone_collections), facilities can be user-defined, so there exists a need to differentiate groups of facilities from one another based on their intended audience. The facility collection ID used for BC Parks facilities is `bcparks_<orcs>` where `<orcs>` is typically the orcs of the related park but may be a different identifier if the orcs doesn't sufficiently encapsulate the intended collection.
+
+Note that `fcCollectionId` & faciltyType must not include any URL reserved characters as they will be used in API URLs.
+
 ### Facility Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
-|pk|`String`|facility::\<orcs>|'facility::7'|
+|pk|`String`|facility::\<fcCollectionId>|'facility::7'|
 |sk|`String`|\<facilityType>::\<facilityId>|'parking::1'|
+|fcCollectionId|`String`|See [facility collections](#facility_collections)|bcparks_7
 |orcs|`Number`|The ORCS number of the parent protected area|7|
 |displayName|`String`|Display name for the facility|'Cheakamus Lake Trailhead Parking Lot'|
 |description|`String`|Description of the facility|'Describes the Cheakamus Lake Trailhead Parking Lot'|
 |schema|[`Enum`](#schema-enums)|The schema/data type (meta)|'facility'|
 |facilityType|[`Enum`](#facilitytype-enums)|The facility type (meta)|'parking'|
+|facilitySubType|[`Enum`](#facilitysubtype-enums)|The facility subtype (meta)|'overflowParking'|
 |location|`OSGeo`|Facility centroid, synced from CMS|`{type: "Point", coordinates: [lng, lat]}`|
 |address|`String`|Street address of the facility - used for map routing|'Cheakamus Lake Rd, Whistler, BC V0N 1B1'|
 |identifier|`Number`|Also `facilityId`. Disambiguates the facility if there are many facilities of a certain type within a protected area|1|
@@ -215,7 +228,8 @@ Similar to geozones, facilities may have some similarities to preexisting data c
 |version|`Number`|Data revision (meta)|1|
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
 |lastUpdated|`DateTime`|Timestamp of last update in UTC (meta)|`2024-11-15T00:00:000Z`|
-|searchTerms|`String`|A list of terms that OpenSearch can index to guide users to the facility|'[Helm Creek, Singing Creek]'|
+|adminNotes|`String`|Administrator notes to describe the data, will not be surfaced to the public|'This is an admin note'|
+|searchTerms|`String`|Comma-separated list of terms OpenSearch can use to link searches to this data item|'Term 1, Term 2'|
 
 ## Activities
 An activity is a specific experience or offering provided by BC Parks at one or many facilities (physical locations). They are ultimately defined by the type of experience combined with the list of [**facilities**](#facilities) they are offered at. If more than 1 of the same type of experience is offered at the same list of facilities, the activities are disambiguated with an `identifier`, i.e. 1, 2, 3...
