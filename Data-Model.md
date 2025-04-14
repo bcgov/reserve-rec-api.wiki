@@ -196,7 +196,7 @@ A facility is a specific physical location defined by a geographical latitude an
 Similar to geozones, facilities may have some similarities to preexisting data concepts within BC Parks, but they are entirely their own concept within this data model.
 
 #### Facility Collections
-Like [geozone collections](#geozone_collections), facilities can be user-defined, so there exists a need to differentiate groups of facilities from one another based on their intended audience. The facility collection ID used for BC Parks facilities is `bcparks_<orcs>` where `<orcs>` is typically the orcs of the related park but may be a different identifier if the orcs doesn't sufficiently encapsulate the intended collection.
+Like [geozone collections](#geozone-collections), facilities can be user-defined, so there exists a need to differentiate groups of facilities from one another based on their intended audience. The facility collection ID used for BC Parks facilities is `bcparks_<orcs>` where `<orcs>` is typically the orcs of the related park but may be a different identifier if the orcs doesn't sufficiently encapsulate the intended collection.
 
 Note that `fcCollectionId` & faciltyType must not include any URL reserved characters as they will be used in API URLs.
 
@@ -205,7 +205,7 @@ Note that `fcCollectionId` & faciltyType must not include any URL reserved chara
 |---|---|---|---|
 |pk|`String`|facility::\<fcCollectionId>|'facility::7'|
 |sk|`String`|\<facilityType>::\<facilityId>|'parking::1'|
-|fcCollectionId|`String`|See [facility collections](#facility_collections)|bcparks_7
+|fcCollectionId|`String`|See [facility collections](#facility-collections)|bcparks_7
 |orcs|`Number`|The ORCS number of the parent protected area|7|
 |displayName|`String`|Display name for the facility|'Cheakamus Lake Trailhead Parking Lot'|
 |description|`String`|Description of the facility|'Describes the Cheakamus Lake Trailhead Parking Lot'|
@@ -589,6 +589,12 @@ parking
 trail
 boatLaunch
 cabin
+```
+
+#### FacilitySubType ENUMs
+```
+lake
+summit
 ```
 
 #### ActivityType ENUMs
