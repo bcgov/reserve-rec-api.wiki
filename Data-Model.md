@@ -245,7 +245,7 @@ Activities and facilities form many-to-many relationships, but every activity mu
 |---|---|---|---|
 |pk|`String`|activity::\<acCollectionId>|'activity::bcparks_7'|
 |sk|`String`|\<activityType>::\<activityId>|'dayuse::1'|
-|acCollectionId|`String`|Activity collection ID|
+|acCollectionId|`String`|Activity collection ID|'bcparks_7'|
 |orcs|`Number`|The ORCS number of the parent protected area|7|
 |displayName|`String`|Display name for the activity|'Cheakamus Lake Day Use'|
 |description|`String`|Description of the facility|'Describes the Cheakamus Lake Day Use activity'|
@@ -262,7 +262,7 @@ Activities and facilities form many-to-many relationships, but every activity mu
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
 |lastUpdated|`DateTime`|Timestamp of last update in UTC (meta)|`2024-11-15T00:00:000Z`|
 |searchTerms|`String`|A list of terms that OpenSearch can index to guide users to the activity|'[Helm Creek, Singing Creek]'|
-|asminNotes|`String`|Administrative notes for the data that will not be surfaced.|
+|asminNotes|`String`|Administrative notes for the data that will not be surfaced.|'Notes on the data'|
 
 ## Products
 A product is an instance of an activity with of specific rules that govern that activity for a set period of time. Products control how [**inventory**](#inventory) is managed within the system. They are defined by their parent activity, the group of [**policies**](#policies) they abide by, and the span of time they are available for users. 
