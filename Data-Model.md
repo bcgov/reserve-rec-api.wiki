@@ -419,7 +419,9 @@ Change policies define how users are able to change existing claims they may hav
 |policyType|[`Enum`](#policyType-enums)|Policy type.|'change'|
 |areChangesAllowed|`Boolean`|Is the user permitted to change their inventory?|`true`|
 |changeWindowDuration|`Duration`|The duration prior to the first date of a booking where a user is penalized in addition to change fees for making changes to their inventory. Before this window, changes and cancellations receive a full refund less change fees|`{weeks: 2}`|
-|changeRestrictedDuration|`Duration`|The duration after creating or changing a booking that a user is forbidden from making further changes (discourages speculative booking)|`{weeks: 1}`|
+|changeProhibitionDelayDuration|`Duration`|The duration after creating or changing a booking that a user is forbidden from making further changes (discourages speculative booking). |`{weeks: 1}`|
+|isRestrictedBookingWindowApplied|`Boolean`|Applies the Restricted Booking Window policy. Certain reservations that were made on the first day of inventory release may not change their arrival date. |`false`|
+|rereleaseDelay|`Duration`|The duration after inventory is rereleased after a change or cancellation when it again becomes available to reserve by someone else, eg "next day at 7am" would have a `rereleaseDelay` of `{days: 1}` but would rely on the `openBookingTime` in the `bookingPolicy` to determine what hour of the day it actually becomes available to book.|`{days: 1}`|
 |inWindowNightsForfeit|`Number`|The number of nights worth of fees forfeit in addition to cancellation fees if the user makes changes within the change window|1|
 |sameDayNightsForfeit|`Number`|The number of nights worth of fees forfeit in addition to cancellation fees if the user makes changes on the same day of their scheduled arrival|2|
 |isFeeWaivedInWindow|`Boolean`|Is the change fee waived if the user makes a change within the change window (applicable to canoe circuits)|`false`|
