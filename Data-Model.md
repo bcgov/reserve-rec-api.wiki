@@ -589,16 +589,29 @@ America/Creston
 #### FacilityType ENUMs
 ```
 campground
-parking
+structure
 trail
-boatLaunch
-cabin
+accessPoint
+naturalFeature
+dayUse
 ```
 
 #### FacilitySubType ENUMs
 ```
+// structures
+parkingLot
+boatLaunch
+yurt
+building
+cabin
+
+// natural features
 lake
 summit
+pointOfInterest
+bay
+river
+beach
 ```
 
 #### ActivityType ENUMs
