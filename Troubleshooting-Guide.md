@@ -1,4 +1,16 @@
 # CDK
+
+## ENOSPC (No space left on device) while deploying
+
+**Problem**
+
+CDK runs inside a Docker container and spins up new images as `cdk synth` is used over and over. These images take up space on your device until your device is full
+
+**Solution**
+
+1. Run `docker system prune` to wipe all unused Docker images from your device
+2. Run `cdk synth` and `sam local start-api -t <template-name>` WITHOUT the `--skip-pull-image` argument to rebuild the latest SAM Docker image.
+
 ## CDK Synth/Deploy actions encounter problems with existing AWS resources
 
 **Problem**
