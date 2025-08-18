@@ -59,4 +59,6 @@ Failed to calculate the hash of resource <..user/path/reserve-rec-cdk/cdk.out/as
 ```
 
 **Solution**
+The cause of this error is spurious but it can be circumvented by removing the `--warm-containers LAZY/EAGER` argument from `sam local start-api (yarn start)`. This will force a container build every time the function is invoked (not ideal for heavy Lambda Layer use). 
+
 See the [solutions](#local-cdk-api-deployment---general-errors) for general local CDK API errors.
