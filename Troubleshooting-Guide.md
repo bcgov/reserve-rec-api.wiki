@@ -59,11 +59,14 @@ Failed to calculate the hash of resource <..user/path/reserve-rec-cdk/cdk.out/as
 ```
 
 **Solution**
+
 In the past it has been discovered that this error arises when a dependency is missing from `asset.xxx`. In particular, a dependency that was imported in the function code of a layer was not declared in the `package.json` file in the layer's `nodejs` folder. Navigating to the `nodejs` folder and adding the dependency resolved this particular issue.
 
 ```
 cd layers/<layer>/nodejs && yarn add <dependency>
 ```
+
+It is possible that similar missing reference errors or general compilation errors with the offending asset may cause similar problems.
 
 The cause of this error is spurious but it can be circumvented by removing the `--warm-containers LAZY/EAGER` argument from `sam local start-api (yarn start)`. This will force a container build every time the function is invoked (not ideal for heavy Lambda Layer use). 
 
