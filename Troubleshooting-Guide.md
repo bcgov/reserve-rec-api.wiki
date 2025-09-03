@@ -13,6 +13,23 @@ CDK runs inside a Docker container and spins up new images as `cdk synth` is use
 
 ## CDK Synth/Deploy actions encounter problems with existing AWS resources
 
+## Error: not enough values to unpack (expected 2, got 1)
+
+**Problem**
+
+On running `cdk deploy`, the error `Error: not enough values to unpack (expected 2, got 1)` is received and the stack fails to deploy.
+
+**Solution**
+
+This appears to happen when establishing websocket constructs in offline/local mode. 
+
+1. Run `export IS_OFFLINE=true` to ensure you are running 'offline' locally. 
+2. If you must run against a remote environment yet you want to test locally, you may have to look at the stack definition code and comment out wherever websocket constructs are defined. Make sure the comments are removed before pushing to the remote environment.
+3. If you are creating net new websocket constructs, ensure their definition code is wrapped in a check statement that ignores the websocket in the build phase if `process.env.IS_OFFLINE=true`.
+
+## CDK Synth/Deploy actions encounter problems with existing AWS resources
+
+
 **Problem**
 
 In some cases, particularly when an AWS resource is moved, renamed, or deleted, the `cdk synth` and `cdk deploy` actions may fail due to a previously existing resource.
