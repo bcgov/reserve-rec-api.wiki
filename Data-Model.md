@@ -5,6 +5,8 @@ Author: Team Osprey
 
 **Note** this data model is a work-in-progress  and is subject to change at any time.
 
+[MURAL WIP](https://app.mural.co/t/bcparks2575/m/dds5274/1731535677616/06b2ecf8407b6736c15629da1a05a057b5f49f86)
+
 ### Goal
 The goal of this document is to outline the datapoints that will most likely be necessary to move forward with PRDT reservation system as a whole.
 
