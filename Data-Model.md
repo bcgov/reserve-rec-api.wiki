@@ -331,11 +331,46 @@ Each product has specific opening and closing times, days of the week, capacity 
 
 Sometimes product properties change with time, which is handled by [calendars](#calendars) and schedule building. Building a schedule results in date-specific products. See [scheduling](#scheduling) for more details.
 
-### Specific Date Product Properties
+## ProductDate (Date-Specific Products)
+
+A **ProductDate** represents a single day's instance of a Product with all policies and rules fully resolved and denormalized for that specific date. ProductDates are generated from the base Product configuration and serve as the primary data structure for user bookings.
+
+### Purpose and Design
+
+ProductDates exist to:
+- **Optimize query performance** - All policy data denormalized into a single record (no joins needed)
+- **Enable date-specific variations** - Different policies on holidays, peak seasons, etc.
+- **Track daily inventory** - Available capacity for each date
+- **Snapshot policy state** - Preserves policy values at time of ProductDate creation
+
+### Generation Process
+
+ProductDates are created by reading the base Product configuration:
+
+1. **System reads Product** with `defaultPolicies` and `dateOverrides`
+2. **For each date in range:**
+   - Check if date exists in `dateOverrides` map
+   - **If NO override:** Copy `defaultPolicies` directly (zero queries, ~95% of dates)
+   - **If HAS override:** Query the override policy IDs and fetch full policy objects (~5% of dates)
+3. **Create ProductDate record** with all four policies as complete denormalized objects
+4. **Initialize inventory** based on Product's `baseCapacity`
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|product::\<orcs>::\<activityType>::\<activityId>|'product::7::dayuse::1'|
 |sk|`String`|\<productId>::\<shortDate>|'1::2024-12-02'|
+|productId|`String`|Reference to parent Product|'camping_001'|
+|date|`String`|ISO date string for this specific date|'2025-06-30'|
+|**bookingPolicy**|**`Object`**|**Full denormalized Booking Policy object**|**`{ minStay: { days: 1 }, maxStay: { days: 14 }, resWindowType: "rolling", ... }`**|
+|**changePolicy**|**`Object`**|**Full denormalized Change Policy object**|**`{ changeWindowDuration: { weeks: 2 }, inWindowNightsForfeit: 1, ... }`**|
+|**partyPolicy**|**`Object`**|**Full denormalized Party Policy object**|**`{ minSize: 1, maxSize: 8, minOccupantAge: 18, ... }`**|
+|**feePolicy**|**`Object`**|**Full denormalized Fee Policy object**|**`{ adultNightlyCampingFee: 35.00, baseReservationFee: 10.00, ... }`**|
+|availableInventory|`Number`|Current available capacity for this date|15|
+|totalInventory|`Number`|Total capacity for this date (from Product baseCapacity)|20|
+|isAvailable|`Boolean`|Is this date currently bookable? (considers inventory, status, etc.)|`true`|
+|status|[`Enum`](#facility-status-enums)|Override status for this specific date (if different from Product)|'open'|
+|creationDate|`DateTime`|Timestamp when ProductDate was generated (meta)|`2024-11-15T00:00:000Z`|
+|lastUpdated|`DateTime`|Timestamp of last update (meta)|`2024-11-15T00:00:000Z`|
 
 ## Inventory
 Inventory refers to the most granular level of detail an offering from BC Parks can have, that is, it cannot be further divided to be offered to more than 1 user at a time. Inventory typically includes the specific offering (exactly what the user gets) and a specific time where the offering is valid (exactly when the user gets it). A basic example of inventory might be a single tentpad for a single night at a specific campground:
