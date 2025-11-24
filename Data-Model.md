@@ -441,9 +441,59 @@ In the case where an asset is a campsite (likely a common use for an asset), add
 Naturally there is opportunity to make any number of custom properties with campsites or any other asset type to suit the needs of the system.
 
 ## Policies
+
 Policies are rulesets that control how inventory is made available to users, how users can claim and exchange inventory, and how much users will pay for their inventory.
 
-Certain policies are the same for many [**products**](#products), hence policies being their own entity, rather than baked into the properties of products.
+Certain policies are the same for many products, hence policies being their own entity rather than baked into the properties of products. This reusability reduces policy duplication from thousands to hundreds across the system.
+
+### Policy Types
+
+The system uses **four core policy types** that work together to define product behavior:
+
+1. **[Booking Policy](#booking-policies)** - Controls when and how users can make reservations
+   - Booking windows (rolling vs fixed)
+   - Stay duration limits (min/max nights)
+   - Check-in/check-out times
+   - Special date intervals (holiday weekends)
+
+2. **[Change Policy](#change-policies)** - Defines rules for modifying or cancelling reservations
+   - Change/cancellation windows
+   - Forfeited nights penalties
+   - Change prohibition periods
+   - Inventory re-release timing
+
+3. **[Party Policy](#party-policies)** - Dictates party composition and size restrictions
+   - Party size limits (min/max)
+   - Age requirements for primary booker
+   - Multi-unit booking limits
+   - Vehicle restrictions
+
+4. **[Fee Policy](#fee-policies)** - Defines all monetary charges
+   - Nightly camping fees (can vary by age)
+   - Reservation/booking fees
+   - Change and cancellation fees
+   - Additional charges (vehicles, deposits)
+   - Discounts (seniors, special programs)
+
+### Policy Structure in Products
+
+Products reference policies in two ways:
+
+- **Default Policies** - Stored as complete objects in the Product, used for ~95% of dates (zero additional queries needed)
+- **Date Overrides** - Stored as policy IDs in a date map for special dates (holidays, peak seasons, etc.) that require different rules
+
+When ProductDates are generated, the system resolves which policies apply to each date and denormalizes all policy data into the ProductDate record for optimal query performance.
+
+### Policy Immutability and Versioning
+
+Policies follow a **versioning model** rather than direct editing:
+- Existing policies are never modified after being referenced by bookings
+- New policy versions are created when rules need to change (e.g., "Summer Fee Policy v2")
+- Products are updated to reference new policy versions
+- Future ProductDates use the new version
+- Existing reservations retain snapshotted values from old versions
+
+This approach protects users from retroactive policy changes and maintains a clear audit trail.
 
 ### Root Policy Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
@@ -451,28 +501,40 @@ Certain policies are the same for many [**products**](#products), hence policies
 |pk|`String`|policy::\<policyType>|'policy::booking'|
 |sk|`String`|\<policyId>|'1'|
 |schema|[`Enum`](#schema-enums)|The schema/datatype (meta)|'policy'|
-|identifier|`Number`|Also `policyId`. Disambiguates the policy if there are many policies of the same `policyType`.|1|
-|policyId|`Number`|See `identifier`|1|
+|identifier|`Number`|Also policyId. Disambiguates the policy if there are many policies of the same policyType.|1|
+|policyId|`Number`|See identifier|1|
 |displayName|`String`|Display name for the policy|'Standard Day Use Parking and Trail (ALL DAY) Booking Policy'|
 |description|`String`|Description of the policy|'This booking policy is for Day Use - ALL DAY parking and trail passes.'|
+|version|`Number`|Policy version number for tracking changes|1|
+|isActive|`Boolean`|Is this policy version currently active?|`true`|
+|createdAt|`DateTime`|Timestamp when policy was created|`2024-11-15T00:00:000Z`|
+|updatedAt|`DateTime`|Timestamp of last update|`2024-11-15T00:00:000Z`|
 
 ### Booking Policies
-Booking policies define how inventory is made available to users and how users are able to claim inventory. They involve details like how long in advance a user is able to book a certain date, how long they are allowed to claim the inventory for, and when the user is expected to use their inventory by.
+Booking policies define how inventory is made available to users and how users are able to claim inventory. They control booking windows, stay duration limits, physical arrival/departure times, no-show handling, and special date requirements like holiday weekend minimums.
+
+**All fields are optional** - products use only the fields relevant to their booking model (permits vs camping vs group sites).
 
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |policyType|[`Enum`](#policyType-enums)|Policy type.|'booking'|
-|minStay|`Duration`|The minimum duration a user is permitted to book at once|`{days: 1}`|
-|maxStay|`Duration`|The maximum duration a user is permitted to book at once|`{days: 14}`|
-|resWindowType|[`Enum`](#reservation-window-type-enums)|The type of advanced booking window, 'rolling' or 'fixed'|'rolling'|
-|rollingWindowDuration|`Duration`|If rolling reservation window type, the duration of the rolling window|`{months: 4}`|
-|fixedWindowOpenDate|`DateTime`|If fixed reservation window type, the datetime after which a user is permitted to book|`2025-01-17T08:00:00.000-8:00`|
-|openBookingTime|`Time`|The time of day after which a user is permitted to book|`{hour: 7}`|
-|closeBookingTime|`Time`|The time of day after which a user is no longer permitted to book for that day|`{hour: 18}`|
-|checkInTime|`Time`|The time of day after which a user is permitted to check in to their inventory|`{hour: 14, minute: 30}`|
-|checkOutTime|`Time`|The time of day after which a user must have vacated/given up their inventory|`{hour: 11}`|
-|noShowTime|`Time`|Duration after the reservation start day begins (at 00:00), after which the user is considered a no-show|`{hours: 37}`|
-|allDatesBookedIntervals|[`Interval`]|Intervals of dates within which a user cannot book a portion of dates - that is, if any date of their booking coincides with a date in `allDatesBookedIntervals`, they must also book all of the other dates within the `Interval`. Common on holiday weekends.|`[2025-06-28,2025-06-29, 2025-06-30, 2025-07-01]`|
+|**unitType**|**`String`**|**Type of unit being reserved (should match across all policies)**|**'campsite'**|
+|minStay|`Duration`|The minimum duration a user is permitted to book at once. Stored as duration object (not converted to days).|`{days: 1}`|
+|maxStay|`Duration`|The maximum duration a user is permitted to book at once. Stored as duration object (not converted to days).|`{days: 14}`|
+|resWindowType|[`Enum`](#reservation-window-type-enums)|The type of advanced booking window: 'rolling' or 'fixed'|'rolling'|
+|rollingWindowDuration|`Duration`|If rolling reservation window type, the duration of the rolling window. Used when `resWindowType` is 'rolling'.|`{months: 4}`|
+|fixedWindowOpenDate|`DateTime`|If fixed reservation window type, the datetime after which users are permitted to book. Used when `resWindowType` is 'fixed'. Includes timezone offset.|`2025-01-17T08:00:00.000-08:00`|
+|openBookingTime|`Time`|The time of day after which users are permitted to make bookings (daily system opening time)|`{hour: 7}`|
+|closeBookingTime|`Time`|The time of day after which users are no longer permitted to book for that arrival day (prevents last-minute same-day bookings)|`{hour: 18}`|
+|checkInTime|`Time`|The time of day after which users are permitted to physically arrive at their reserved site/inventory|`{hour: 14, minute: 30}`|
+|checkOutTime|`Time`|The time of day by which users must have physically vacated/given up their inventory|`{hour: 11}`|
+|noShowTime|`Duration`|Duration after the reservation start day begins (at 00:00) after which the user is considered a no-show. Triggers inventory re-release.|`{hours: 37}`|
+|allDatesBookedIntervals|`Array of Arrays`|Array of date intervals where users must book ALL dates in the interval if their booking includes ANY date in that interval. Used for holiday weekends and special events. Each inner array represents one interval.|`[["2025-06-28","2025-06-29","2025-06-30","2025-07-01"], ["2025-08-30","2025-08-31","2025-09-01"]]`|
+
+**Note on Duration Objects:**
+- Store as `{days: X}`, `{weeks: X}`, or `{months: X}` - do NOT convert to days
+- Preserves user intent and avoids February/leap year calculation issues
+- API will need to convert to days for calculations when needed
 
 ### Change Policies
 Change policies define how users are able to change existing claims they may have on inventory. Cancellations fall within change policies as the user is still changing an existing claim they have by returning all their claimed inventory to the system. Fee + Change policies can likely be rolled into 1 policy type.
@@ -490,33 +552,57 @@ Change policies define how users are able to change existing claims they may hav
 |isFeeWaivedInWindow|`Boolean`|Is the change fee waived if the user makes a change within the change window (applicable to canoe circuits)|`false`|
 
 ### Fee Policies
-Fee policies define how users are charged for their inventory, and if/how they are refunded in the event of a change or cancellation. Fee + Change policies can likely be rolled into 1 policy type.
+Fee policies define all monetary charges associated with a product, including nightly fees, reservation fees, change/cancellation fees, additional charges, and discounts. 
+
+**All fields are optional** - products use only the fields relevant to their pricing model (free permits, flat-rate parking, age-based camping fees, etc.).
 
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |policyType|[`Enum`](#policyType-enums)|Policy type.|'fee'|
-|isAcceptingPayment|`Boolean`|Does BC Parks charge for this inventory?|`true`|
-|adultNightlyCampingFee|`Number`|Fee per adult per night, in dollars|10|
-|childNightlyCampingFee|`Number`|Fee per child per night, in dollars|5|
-|baseChangeFee|`Number`|The change fee per transaction, in dollars (for flat rates)|6|
-|unitChangeFee|`Number`|The change fee per unit of inventory, in dollars (for rates dependent on inventory quantity)|6|
-|baseReservationFee|`Number`|The base transaction fee, in dollars (for flat rates)|6|
-|unitReservationFee|`Number`|Fee per unit of inventory in the transaction, in dollars (for rates dependent on inventory quantity)|6|
-|feeRegisterKey|`Primary Key`|The `pk` and `sk` from Fee Register that corresponds to this fee policy|`{'pk': 'FEES::7', 'sk': 'Cheakamus Lake Campground::Backcountry Camping::Child'}`|
+|isAcceptingPayment|`Boolean`|Does this product require payment? When `false`, product is completely free.|`true`|
+|currency|`String`|Currency code. Always "CAD" for now. Payment provider handles foreign currency conversion.|`"CAD"`|
+|unitType|`String`|Type of unit being reserved (should match across all policies)|'campsite'|
+|adultNightlyCampingFee|`Number`|Fee per adult per night, in dollars|35.00|
+|youthNightlyCampingFee|`Number`|Fee per youth per night, in dollars|17.50|
+|childNightlyCampingFee|`Number`|Fee per child per night, in dollars|0.00|
+|flatUsageFee|`Number`|Single charge for product use (not per night). Used for day-use parking, permits, etc.|10.00|
+|baseReservationFee|`Number`|Flat fee charged once per booking|10.00|
+|unitReservationFee|`Number`|Fee per unit being reserved. Formula: `totalReservationFee = baseReservationFee + (units × unitReservationFee)`|5.00|
+|baseChangeFee|`Number`|Flat fee charged per booking modification|20.00|
+|unitChangeFee|`Number`|Fee per unit instance being changed. Unit instance = 1 unit on 1 night. Formula: `totalChangeFee = baseChangeFee + (unitInstances × unitChangeFee)`|5.00|
+|baseCancellationFee|`Number`|Flat fee charged per booking cancellation|25.00|
+|unitCancellationFee|`Number`|Fee per unit being cancelled.|0.00|
+|additionalVehicleFee|`Number`|Fee per additional vehicle beyond the first. First vehicle included by default (number of included vehicles stored at product level).|10.00|
+|damageDeposit|`Number`|Refundable deposit amount. Handling of refund/forfeiture managed by specific offering.|200.00|
+|maxUnitCharge|`Number`|Optional cap on charges per individual unit. Prevents excessive charges on long stays.|500.00|
+|seniorDiscountPercent|`Number`|Percentage discount for seniors.|50|
+|hasSSCFEDiscount|`Boolean`|Social Service Fee Exemption program. Allows specific users to receive fee waivers validated at park entry. |`false`|
+|SSCFEChangeCharge|`Number`|Change fee for SSCFE users. May be reduction or waived fee. |10.00|
+|feeRegisterKey|`Primary Key`|The `pk` and `sk` from Fee Register that corresponds to this fee policy (legacy system reference)|`{'pk': 'FEES::7', 'sk': 'Cheakamus Lake Campground::Backcountry Camping::Child'}`|
 
 ### Party Policies
-Party policies dictate how user's camping parties are allowed to be composed. They limit the number of people in the party and how many people are allowed to be allotted per unit inventory.
+Party policies define rules and restrictions for party composition and size. They control who can make bookings (age requirements), party size limits, unit allocation, vehicle restrictions, and special requirements like access point declarations.
+
+**All fields are optional** - products use only the fields relevant to their party restrictions (simple campsites vs complex multi-unit bookings).
 
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |policyType|[`Enum`](#policyType-enums)|Policy type.|'party'|
-|minOccupantAge|`Number`|The minimum age of the named occupant|16|
-|minSize|`Number`|The minimum number of persons allowed in the party|1|
-|maxSize|`Number`|The maximum number of persons allowed in the party|4|
-|maxTentPadPeople|`Number`|The maximum number of persons allowed per tentpad|3|
-|maxCanoePeople|`Number`|The maximum number of persons allowed per canoe|2|
-|maxBunkPeople|`Number`|The maximum number of persons allowed per shelter bunk (1)|1|
-|maxVehicles|`Number`|The maximum number of vehicles allowed|1|
+|minSize|`Number`|Minimum total party size required. Used primarily for group sites requiring minimum attendance.|1|
+|maxSize|`Number`|Maximum total party size allowed across all units in booking.|8|
+|minOccupantAge|`Number`|Minimum age for PRIMARY BOOKER only (person making reservation). Children can be part of party even if below this age.|18|
+|maxAdults|`Number`|Maximum number of adults allowed in entire booking (total across all units). Optional - used when age-based limits are needed.|12|
+|maxYouthTotal|`Number`|Maximum number of youth allowed in entire booking (total across all units). Optional - used when age-based limits are needed.|8|
+|maxChildTotal|`Number`|Maximum number of children allowed in entire booking (total across all units). Optional - used when age-based limits are needed.|6|
+|maxUnitsPerBooking|`Number`|Maximum number of units that can be booked together. Controls adjacent sites/tent pads in single booking. Enables group camping or family multi-site bookings.|3|
+|unitType|`String`|Type of unit being reserved (should match across all policies). Examples: "campsite", "tent pad", "cabin", "parking spot", "backcountry permit", "group site"|'campsite'|
+|maxSizePerUnit|`Number`|Maximum party size per individual unit. Used when multiple units can be booked together. Optional - only needed for complex multi-unit offerings.|6|
+|maxAdultsPerUnit|`Number`|Maximum adults per individual unit. Optional - only needed for complex multi-unit offerings.|4|
+|maxYouthPerUnit|`Number`|Maximum youth per individual unit. Optional - only needed for complex multi-unit offerings.|4|
+|maxChildPerUnit|`Number`|Maximum children per individual unit. Optional - only needed for complex multi-unit offerings.|3|
+|maxVehicles|`Number`|Maximum vehicles allowed PER UNIT (not total). If booking multiple units, total vehicles = maxVehicles × numberOfUnits.|2|
+|mustProvideAccessPoints|`Boolean`|Requires users to declare entry/exit points during booking. Used for backcountry sites, remote locations, safety tracking.|`false`|
+
 
 ## Permits
 A permit is a document that captures inventory and assigns it to a specific user. It can be thought of a receipt or other proof of purchase that grants a user permission to use a specific asset on a specific date. It also doubles as an administrative record of which inventory items were claimed on which dates and by whom. 
