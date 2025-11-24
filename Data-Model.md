@@ -267,11 +267,39 @@ Activities and facilities form many-to-many relationships, but every activity mu
 |asminNotes|`String`|Administrative notes for the data that will not be surfaced.|'Notes on the data'|
 
 ## Products
-A product is an instance of an activity with of specific rules that govern that activity for a set period of time. Products control how [**inventory**](#inventory) is managed within the system. They are defined by their parent activity, the group of [**policies**](#policies) they abide by, and the span of time they are available for users. 
+A product is an instance of an activity with specific rules that govern that activity for a set period of time. Products control how [**inventory**](#inventory) is managed within the system. They are defined by their parent activity, the group of [**policies**](#policies) they abide by, and the span of time they are available for users.
 
-Each product has a set of base policies that control the booking/party/change/cancellation/fee rules for the product. 
+### Product Structure
 
-Products are finer-grained offerings compared to activities. They adds definition to an activity to control how a user can experience/obtain the offering. For example, a 'Cheakamus Lake Day Use' activity implies that there are day-use offerings at Cheakamus Lake, but does not define when they are available, how many people can take advantage of the offering, what it costs, etc. The activity has two products, 'Cheakamus Lake Day Use: Morning Pass' and 'Cheakamus Lake Day Use: Afternoon Pass', each with specific opening and closing times, days of the week, capacity limits, and other specific rules that govern how users can have a 'Day Use' experience at 'Cheakamus Lake'. 
+Each product serves as a **base configuration** that defines:
+- **Default policies** (Booking, Party, Change, Fee) stored as full objects
+- **Date-specific policy overrides** stored as a map of dates to policy IDs
+- **Product metadata** (name, description, activity reference, etc.)
+
+The product acts as a template from which **ProductDate** instances are generated. For most dates, the product's default policies are used directly (requiring no additional queries). For special dates (holidays, peak seasons, etc.), the date override map specifies alternative policies to apply.
+
+### ProductDate Generation
+
+When ProductDates are created:
+1. System reads the Product's configuration
+2. For each date:
+   - If date is **NOT** in the override map → Use default policies (already full objects in Product)
+   - If date **IS** in the override map → Query the override policies by ID
+3. Creates a ProductDate record with all policy data denormalized (full objects)
+
+This approach optimizes performance: ~95% of dates require zero queries since default policies are already stored as complete objects in the Product.
+
+### Product Granularity
+
+Products are finer-grained offerings compared to activities. They add definition to an activity to control how a user can experience/obtain the offering.
+
+**Example:**
+- **Activity:** "Cheakamus Lake Day Use" implies there are day-use offerings at Cheakamus Lake, but does not define when they are available, how many people can take advantage of the offering, what it costs, etc.
+- **Products:** The activity has two products:
+  - "Cheakamus Lake Day Use: Morning Pass"
+  - "Cheakamus Lake Day Use: Afternoon Pass"
+
+Each product has specific opening and closing times, days of the week, capacity limits, and other specific rules (defined through their policies) that govern how users can have a "Day Use" experience at "Cheakamus Lake".
 
 ### Base Product Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
@@ -294,10 +322,8 @@ Products are finer-grained offerings compared to activities. They adds definitio
 |isInventoryFinite|`Boolean`|Is the inventory controlled by the product part of an infinite pool?|`false`|
 |isVisible|`Boolean`|Is this product currently surfaceable on the website?|`true`|
 |status|[`Enum`](#facility-status-enums)|Open/closed/other status of the facility (or other destination where the product is offered). Differs from whether or not the product is currently requiring permits. |'open'|
-|bookingPolicy|`Number`|Booking policy `sk`|2|
-|changePolicy|`Number`|Change policy `sk`|1|
-|partyPolicy|`Number`|Booking policy `sk`|1|
-|feePolicy|`Number`|Booking policy `sk`|1|
+|defaultPolicies|`Object`|Default policy objects (full) used for most dates. Contains bookingPolicy, changePolicy, partyPolicy, and feePolicy as complete objects.|{ bookingPolicy: {...}, changePolicy: {...}, partyPolicy: {...}, feePolicy: {...} }|
+|dateOverrides|`Object`|Map of dates to policy IDs for date-specific overrides. Only dates with different policies are listed. Keys are ISO date strings, values are objects with policy ID references.|{ "2025-07-01": { feePolicyId: "fee_holiday_v1", changePolicyId: "change_restricted_v1" } }|
 |imageUrl|'String'|Url to an image representing the object|'https://picsum.photos/500'|
 |version|`Number`|Data revision (meta)|1|
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
