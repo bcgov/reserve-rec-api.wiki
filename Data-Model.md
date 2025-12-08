@@ -498,38 +498,43 @@ This approach protects users from retroactive policy changes and maintains a cle
 ### Root Policy Properties
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
-|pk|`String`|policy::\<policyType>|'policy::booking'|
-|sk|`String`|\<policyId>|'1'|
+|pk|`String`|policy::\<policyType>::\policyId|'policy::booking::1'|
+|sk|`String`|v\<policyIdVersion> or `latest` |'v1' or `latest|
 |schema|[`Enum`](#schema-enums)|The schema/datatype (meta)|'policy'|
 |identifier|`Number`|Also policyId. Disambiguates the policy if there are many policies of the same policyType.|1|
 |policyId|`Number`|See identifier|1|
 |displayName|`String`|Display name for the policy|'Standard Day Use Parking and Trail (ALL DAY) Booking Policy'|
 |description|`String`|Description of the policy|'This booking policy is for Day Use - ALL DAY parking and trail passes.'|
-|version|`Number`|Policy version number for tracking changes|1|
-|isActive|`Boolean`|Is this policy version currently active?|`true`|
-|createdAt|`DateTime`|Timestamp when policy was created|`2024-11-15T00:00:000Z`|
-|updatedAt|`DateTime`|Timestamp of last update|`2024-11-15T00:00:000Z`|
+|policyIdVersion|`Number`|The version number of the current version of the `policyId`|1|
+|creationDate|`DateTime`|Timestamp when policy was created|`2024-11-15T00:00:000Z`|
+|lastUpdated|`DateTime`|Timestamp of last update|`2024-11-15T00:00:000Z`|
 
 ### Booking Policies
 Booking policies define how inventory is made available to users and how users are able to claim inventory. They control booking windows, stay duration limits, physical arrival/departure times, no-show handling, and special date requirements like holiday weekend minimums.
 
-**All fields are optional** - products use only the fields relevant to their booking model (permits vs camping vs group sites).
+Some definitions as used in the property table below:
+* **desired arrival date** pertains to the date on which a user would like to arrive for their experience. If the user is planning on going for multiple days, the desired arrival date is the first day in the string of days.
+* **desired departure date** pertains to the date on which a user would like to leave from their experience. If the user is planning on going for multiple days, the desired departure date is the last day in the string of days. The desired departure date can be the same as the desired arrival date if the experience does not extend overnight, but it cannot be less than the desired arrival date.
+* **reservation date** pertains to the date on which the reservation is being made by the user, not the desired dates for which the reservation is for. 
+
+**Some fields are optional** - products use only the fields relevant to their booking model (day use passes vs camping vs group sites).
 
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |policyType|[`Enum`](#policyType-enums)|Policy type.|'booking'|
-|**unitType**|**`String`**|**Type of unit being reserved (should match across all policies)**|**'campsite'**|
-|minStay|`Duration`|The minimum duration a user is permitted to book at once. Stored as duration object (not converted to days).|`{days: 1}`|
-|maxStay|`Duration`|The maximum duration a user is permitted to book at once. Stored as duration object (not converted to days).|`{days: 14}`|
-|resWindowType|[`Enum`](#reservation-window-type-enums)|The type of advanced booking window: 'rolling' or 'fixed'|'rolling'|
-|rollingWindowDuration|`Duration`|If rolling reservation window type, the duration of the rolling window. Used when `resWindowType` is 'rolling'.|`{months: 4}`|
+|minStay|`Duration`|The minimum duration a user is permitted to reserve at once. Stored as duration object (not converted to days).|`{days: 1}`|
+|maxStay|`Duration`|The maximum duration a user is permitted to reserve at once. Stored as duration object (not converted to days).|`{days: 14}`|
+|reservationWindowType|[`Enum`](#reservation-window-type-enums)|The type of advanced booking window: 'rolling' or 'fixed'|'rolling'|
+|rollingWindowOpenDuration|`Duration`|If rolling reservation window type, the duration of time before 00:00 on the desired arrival date that reservations are open to make.|`{months: 4}`|
 |fixedWindowOpenDate|`DateTime`|If fixed reservation window type, the datetime after which users are permitted to book. Used when `resWindowType` is 'fixed'. Includes timezone offset.|`2025-01-17T08:00:00.000-08:00`|
-|openBookingTime|`Time`|The time of day after which users are permitted to make bookings (daily system opening time)|`{hour: 7}`|
-|closeBookingTime|`Time`|The time of day after which users are no longer permitted to book for that arrival day (prevents last-minute same-day bookings)|`{hour: 18}`|
-|checkInTime|`Time`|The time of day after which users are permitted to physically arrive at their reserved site/inventory|`{hour: 14, minute: 30}`|
-|checkOutTime|`Time`|The time of day by which users must have physically vacated/given up their inventory|`{hour: 11}`|
-|noShowTime|`Duration`|Duration after the reservation start day begins (at 00:00) after which the user is considered a no-show. Triggers inventory re-release.|`{hours: 37}`|
+|rollingWindowCloseDuration|`Duration`|The duration of time before 00:00 on the desired arrival date that reservations must be made by. If negative values, the duration is applied AFTER 00:00. Must be less than `reservationWindowOpens`. Note that this may apply even in fixed window cases.|`{months: 4}`|
+|reservationOpeningTime|`Time`|If provided, used as the time of day (24H) reservations open, overriding time of day set by `rollingWindowOpenDuration`|`{hour: 7}`|
+|reservationClosingTime|`Time`|If provided, used as the time of day (24H) reservations close, overriding time of day set by `rollingWindowCloseDuration`|`{hour: 18}`|
+|checkInTime|`Time`|The time of day (24H) after which users are permitted to physically arrive at their reserved site/inventory|`{hour: 14, minute: 30}`|
+|checkOutTime|`Time`|The time of day (24H) by which users must have physically vacated/given up their inventory|`{hour: 11}`|
+|noShowTime|`Duration`|Duration after the reservation start day begins (at 00:00) after which the user is considered a no-show|`{hours: 37}`|
 |allDatesBookedIntervals|`Array of Arrays`|Array of date intervals where users must book ALL dates in the interval if their booking includes ANY date in that interval. Used for holiday weekends and special events. Each inner array represents one interval.|`[["2025-06-28","2025-06-29","2025-06-30","2025-07-01"], ["2025-08-30","2025-08-31","2025-09-01"]]`|
+|timezone|[`Enum`](#timezones)|The timezone which will be used for all temporal calcuations|America/Vancouver|
 
 **Note on Duration Objects:**
 - Store as `{days: X}`, `{weeks: X}`, or `{months: X}` - do NOT convert to days
