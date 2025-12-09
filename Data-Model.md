@@ -105,7 +105,13 @@ OpenSearch uses single `id`s to uniquely identify items in an index. The naming 
 // Example: Facility
 "id": "facility::7#parking::1"
 ```
+# Schemas
 
+Moved to [schemas](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas).
+
+# ENUMs
+
+Moved to [ENUMs](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-ENUMs)
 
 # API Endpoints
 Subject to change while AWS CDK is implemented over the existing SAM template generated endpoints.
