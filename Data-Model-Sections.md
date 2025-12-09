@@ -1,6 +1,6 @@
 # Data Model
 Written: 2024-11-15 
-Updated: 2025-01-16
+Updated: 2025-12-09
 Author: Team Osprey
 
 **Note** this data model is a work-in-progress  and is subject to change at any time.
@@ -8,7 +8,7 @@ Author: Team Osprey
 [MURAL WIP](https://app.mural.co/t/bcparks2575/m/dds5274/1731535677616/06b2ecf8407b6736c15629da1a05a057b5f49f86)
 
 ### Goal
-The goal of this document is to outline the datapoints that will most likely be necessary to move forward with PRDT reservation system as a whole.
+The goal of this document is to outline the datatypes and schemas that will most likely be necessary to move forward with PRDT reservation system as a whole.
 
 ## Property Types
 Below is a table of the data types used in the MVD to enforce uniform data representation across all datapoints. 
@@ -36,7 +36,7 @@ Below is a table of the data types used in the MVD to enforce uniform data repre
 ## DynamoDB Partitioning
 DynamoDB will serve as the primary database framework for most authoritative data in the project. The data model for this project uses a compound `pk`/`sk` primary key structure in DynamoDB. To maintain consistency and readability in the database, the `pk`/`sk` naming for data items should endeavour to follow this convention:
 #### Partition Key (pk)
-Should start with the name of the datatype schema, and be followed by a collection identifier. Properties should be connected by a double colon `::`. See [schemas](#schemas) for more information.
+Should start with the name of the datatype schema, and be followed by a collection identifier. Properties should be connected by a double colon `::`. There are cases where the collection identifier may be followed again by other properties. See [schemas](#schemas) for more information.
 ```
 <schema>::<collectionId>
 ```
@@ -86,6 +86,9 @@ In some cases a combination of the above two methods may be necessary.
 "sk": "1::2025-01-15"
 ```
 
+## Global Identifiers and GSIs
+A single global identifier (`globalId`) lends itself to better identify items of certain schemas instead of a compound `pk`/`sk`. In these cases, using a standard UUID to uniquely identify single items is recommended. In these cases, a compound `pk`/`sk` should still be defined and utilized for the item as it will likely be stored in a DynamoDB table enforcing compound primary keys, but a GSI can be created that partitions data based on its `globalId`.
+
 ## OpenSearch Partitioning
 OpenSearch will serve as a supplementary data tool alongside DynamoDB that will facilitate more complicated search patterns than can be supported by DynamoDB. In particular, OpenSearch excels at unstructured text and geospatial searches in large data pools. In cases where users will be 'browsing' or otherwise searching for non-specific items, OpenSearch will be used first to parse the database efficiently. Narrower searches will default to DynamoDB.
 
@@ -102,24 +105,46 @@ OpenSearch uses single `id`s to uniquely identify items in an index. The naming 
 
 # Schemas
 
-The data model for PRDT contains the following data types, which will be explained thoroughly in the following sections:
+The data model for PRDT contains the following categories of schemas, which have been identified by the expected read/write intensity of each schema
 
- * Protected Areas
- * Geozones
- * Facilities
- * Activities
- * Products
- * Policies
- * Assets
- * Inventory
- * Permits
+* **Reference Data**: Pertains to long-lived, persistent, static or semi-static data (read-optimized), such as facilities, activities, protected areas, and geozones. It is meant to be read frequently for reference.
+* **Transactional Data** Pertains to short-lived, ephemeral, dynamic data that is frequently updated and changed (write-optimized), such as bookings and user interactions. It is meant to be written and overwritten frequently.
+
+DynamoDB tables have been established for each of these data cases, and will be resource-tuned to best support each use case (read/write intensity). Schemas used in this data model should fall into one of either of these categories - in the event a new use case appears, DynamoDB provisions will be adjusted accordingly.
 
 A visual representation of the data model can be found in this [**Mural**](https://app.mural.co/t/bcparks2575/m/dds5274/1731535677616/06b2ecf8407b6736c15629da1a05a057b5f49f86).
+
+#### Collections and collection IDs
+
+The highest level of data categorization has historically been the park/protected area - a datatype that has served as the backbone for reservation data hierarchy. Parks are uniquely identified by their ORCS, which is a legally designated number that comes from a source we are not in control of. This means if we need to create, remove, or change the definition of any park to conform to the way our system will operate, we are at the mercy of the legal entity who is in charge of parks/protected areas to first make the change for us.
+
+It is unnecessarily limiting to tie the backbone of this entire data model to a datatype that we are not in control of, especially since this method has already been proven flawed:
+
+> Using ORCS as the backbone implies that every reservable offering or experience is fully contained within that park. 
+> At least one case where the reservable offering is not fully contained within the park will nullify this implication
+> At least one example where this does not hold is a backcountry registration offering near Desolation Sound, where the backcountry registration offering covers the park land encompassed by Desolation Sound Park (252), Malaspina Park (6268), Cope Islands Park (?) and Roscoe Bay Park (373).
+
+To accommodate this and regain control of our data backbone, the concept of a 'collection' has been introduced, where a 'collection' is the highest level of categorization where all experiences within a collection are interrelated. We can create, remove, or edit collections as we see fit. In a large majority of cases, a collection will simply contain one park and all the experience contained within it, but in a small handful of situations, such as Desolation Sound, a collection will contain more than one park, and all of the experiences contained within those parks combined.
+
+This also leaves room for a future case where a collection does not contain a park, or contains a partial section of one or more parks.
+
+Collection IDs (`collectionId`) can be anything, as they just identify the collection they refer to. For all BC Parks collections, a convention has been chosen where each collection ID is `bcparks_` followed by the ORCS. For example, the `collectionId` for Strathcona Park is:
+
+```
+collectionId: bcparks_1
+```
+
+As Strathcona has ORCS: 1.
+
+Collection Ids are used heavily in reference data to group multiple items of multiple datatypes together, interrelated by the experience they capture.
 
 ## Protected Areas
 Also known as 'parks' these data types are the backbone of the data model and are uniquely defined by the ORCS of the park. The concept of a protected area is shared by several areas of BC Parks so this definition is analogous to those pre-understood concepts.
 
 ### Protected Area Properties
+
+*NEW* Use the [protected area config](https://github.com/bcgov/reserve-rec-api/blob/main/src/handlers/protectedAreas/configs.js) for the most up-to-date composition of the schema. The table below is more descriptive but may be out of date. The `config` file actually governs how the schema is currently enforced.
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|'protectedArea'|'protectedArea'|
@@ -145,12 +170,9 @@ A geozone is a physical region within a park defined by a bounding box that grou
 
 Geozones as defined by this project may share some similarities with other data concepts labelled 'subareas' from other data sources in BC Parks, but this geozone concept is not directly related to any preexisting data concept. 
 
-#### Geozone Collections
-Since geozones can be user-defined, there exists a need to differentiate groups of geozones from one another based on their intended audience. A particular group of geozones may be used by BC Parks to drive public searches to certain experiences that are made up of groups of features. Using the previous example of Bedwell Lakes, a geozone that encapsulates all the trails, parking lots, campgrounds and other data items that define the 'Bedwell Lakes' experience can be used as a landing zone for public users who start their query with 'bedwell'. Similar geozones can be used to drive users to the other 'experiences' offered at Strathcona, or even at other protected areas entirely. 
+Geozones use `collectionIds` to group themselves together. Unlike protected areas, we have control over geozone definitions, so there exists a need to differentiate groups of geozones from one another based on their intended audience. A particular group of geozones may be used by BC Parks to drive public searches to certain experiences that are made up of groups of features. Using the previous example of Bedwell Lakes, a geozone that encapsulates all the trails, parking lots, campgrounds and other data items that define the 'Bedwell Lakes' experience can be used as a landing zone for public users who start their query with 'bedwell', despite Bedwell being a subregion of Strathcona Park. Similar geozones can be used to drive users to the other 'experiences' offered at Strathcona, or even at other protected areas entirely. 
 
-In the example above, the collection of all geozones across all protected areas that may contain reservable features for BC Parks would have its own collection, which could be further differentiated by incorporating the `orcs` of the parent protected area.
-
-Geozones are partitioned based on their geozone collection to maintain higher cardinality in DynamoDB. The `pk` structure of a BC Parks geozone collection may look something like:
+Geozones are partitioned based on their `collectionId` to maintain higher cardinality in DynamoDB. The `pk` structure of a BC Parks geozone may look something like:
 
 ```
 pk: geozone::bcparks_7
@@ -163,14 +185,16 @@ pk: geozone::user_<userId>
 ```
 High cardinality enables DynamoDB to decouple the size of the database from its ability to quickly and efficiently return queries. In other words, it improves scalability. 
 
-Note that the collection ID may not have characters typically reserved in URLs. as the `gzCollectionId` will be used in API URLs.
-
+Note that the collection ID may not have characters typically reserved in URLs. as the `collectionId` will be used in API URLs.
 ### Geozone Properties
+
+*NEW* Use the [geozone config](https://github.com/bcgov/reserve-rec-api/blob/main/src/handlers/geozones/configs.js) for the most up-to-date composition of the schema. The table below is more descriptive but may be out of date. The `config` file actually governs how the schema is currently enforced.
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|geozone::\<gzCollectionId>|'geozone::bcparks::7'|
 |sk|`String`|\<geozoneId>|'1'|
-|gzCollectionId|`String`|See [geozone collections](#geozone-collections)|'bcparks_7`
+|collectionId|`String`|See [geozone collections](#geozone-collections)|'bcparks_7`
 |orcs|`Number`|The ORCS number of the parent protected area, if applicable|7|
 |displayName|`String`|Display name for the geozone|'Cheakamus Lake Area'|
 |description|`String`|Description of the geozone|'Describes the Cheakamus Lake area'|
@@ -180,11 +204,10 @@ Note that the collection ID may not have characters typically reserved in URLs. 
 |location|`OSGeo`|Geozone centroid, synced from CMS|`{type: "Point", coordinates: [lng, lat]}`|
 |envelope|`OSGeo`|Geozone bounding box (only available in OpenSearch)|`{type: "Envelope", coordinates: [[[]]]}`|
 |timezone|[`Enum`](#timezone-enums)|The IANA string timezone identifier of the geozone. A single timezone must be picked if the geozone crosses timezone boundaries.|'America/Vancouver'|
+|boundaryUrl|`String`|The S3 location of the geojson definition of the park|`amazon.s3....`
 |isVisible|`Boolean`|Is the geozone visible to the public?|`true`|
 |minMapZoom|`Number`|The smallest zoom level at which the object will appear|5|
 |maxMapZoom|`Number`|The largest zoom level at which the object will appear|10|
-|facilities|`[String]`|A list of `sk`s of facilities belonging to the subarea (facility `pk` can be inferred)|[parking::1, parking::2, trail::1]|
-|activities|`[String]`|A list of `sk`s of activities belonging to the subarea (activity`pk` can be inferred)|[dayuse::1, dayuse::2]|
 |imageUrl|`String`|Url to an image representing the object|'https://picsum.photos/500'|
 |version|`Number`|Data revision (meta)|1|
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
@@ -197,17 +220,19 @@ A facility is a specific physical location defined by a geographical latitude an
 
 Similar to geozones, facilities may have some similarities to preexisting data concepts within BC Parks, but they are entirely their own concept within this data model.
 
-#### Facility Collections
-Like [geozone collections](#geozone-collections), facilities can be user-defined, so there exists a need to differentiate groups of facilities from one another based on their intended audience. The facility collection ID used for BC Parks facilities is `bcparks_<orcs>` where `<orcs>` is typically the orcs of the related park but may be a different identifier if the orcs doesn't sufficiently encapsulate the intended collection.
+Like [geozones](#geozones), facilities can be user-defined, so there exists a need to differentiate groups of facilities from one another based on their intended audience. Facilities should follow the same `bcparks_<orcs>` `collectionId` naming convention that geozones do, if the facility belongs to the same grouping.
 
-Note that `fcCollectionId` & faciltyType must not include any URL reserved characters as they will be used in API URLs.
+Note that `collectionId` & `faciltyType` must not include any URL reserved characters as they will be used in API URLs.
 
 ### Facility Properties
+
+*NEW* Use the [facility config](https://github.com/bcgov/reserve-rec-api/blob/main/src/handlers/facilities/configs.js) for the most up-to-date composition of the schema. The table below is more descriptive but may be out of date. The `config` file actually governs how the schema is currently enforced.
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|facility::\<fcCollectionId>|'facility::7'|
 |sk|`String`|\<facilityType>::\<facilityId>|'parking::1'|
-|fcCollectionId|`String`|See [facility collections](#facility-collections)|bcparks_7
+|collectionId|`String`|See [facility collections](#facility-collections)|bcparks_7
 |orcs|`Number`|The ORCS number of the parent protected area|7|
 |displayName|`String`|Display name for the facility|'Cheakamus Lake Trailhead Parking Lot'|
 |description|`String`|Description of the facility|'Describes the Cheakamus Lake Trailhead Parking Lot'|
@@ -220,6 +245,7 @@ Note that `fcCollectionId` & faciltyType must not include any URL reserved chara
 |facilityId|`Number`|See `identifier`|1|
 |geozone|`String`| pk/sk of parent geozone separated by `#`|'subarea::7#1'|
 |activities|`[String]`|List of `sk`s for activities that are associated with the facility. Note that activity `pk` should be able to be inferred from the orcs of the parent park|['dayuse::1', 'dayuse::2'] 
+|activities|`[Primary Key]`|An array of primary keys of activities that happen at this facility|`[]`|
 |isVisible|`Boolean`|Is the facility visible to the public?|`true`|
 |timezone|[`Enum`](#timezone-enums)|The IANA string timezone identifier of the facility|'America/Vancouver'|
 |location|`OSGeo`|Facility geospatial centroid.|`{type: "Point", coordinates: [lng, lat]}`|
@@ -240,9 +266,12 @@ Types of activities include but are not limited to: camping (frontcountry/backco
 
 Activities are at roughly the same level of data hierarchy as facilities. The reason for this is to group together different search mechanisms that users may take to find what they are looking for. Within a user's destination of choice ([**geozone**](#geozone)), the user may choose where they want to visit (facility) or what they want to do (activity). In cases where a user knows where they want to visit, for example, 'I want to go to Alouette Lake South Beach', the Alouette Lake South Beach facility shows the user what activities they can do there (day use parking, boat launching). In cases where a user knows what they want to do, for example 'I want to go backcountry camping in Cape Scott Park', the Cape Scott Backcountry Camping activity shows the user where they can go backcountry camping within the park. 
 
-Activities and facilities form many-to-many relationships, but every activity must belong to at least 1 facility. The searching mechanism of the system as a whole will funnel users to activities, as they are the datatype that will drive the user to the level of data hierarchy where they are able to book specific experiences -, [**products**](#products).
+Activities and facilities form many-to-many relationships, but every activity must belong to at least 1 facility. The searching mechanism of the system as a whole will funnel users to activities, as they are the datatype that will drive the user to the level of data hierarchy where they are able to book specific experiences - [**products**](#products).
 
 ### Activity Properties
+
+*NEW* Use the [activity config](https://github.com/bcgov/reserve-rec-api/blob/main/src/handlers/activities/configs.js) for the most up-to-date composition of the schema. The table below is more descriptive but may be out of date. The `config` file actually governs how the schema is currently enforced.
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|activity::\<acCollectionId>|'activity::bcparks_7'|
