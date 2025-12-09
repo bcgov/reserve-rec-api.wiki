@@ -120,9 +120,9 @@ The highest level of data categorization has historically been the park/protecte
 
 It is unnecessarily limiting to tie the backbone of this entire data model to a datatype that we are not in control of, especially since this method has already been proven flawed:
 
-> Using ORCS as the backbone implies that every reservable offering or experience is fully contained within that park. 
-> At least one case where the reservable offering is not fully contained within the park will nullify this implication
-> At least one example where this does not hold is a backcountry registration offering near Desolation Sound, where the backcountry registration offering covers the park land encompassed by Desolation Sound Park (252), Malaspina Park (6268), Cope Islands Park (?) and Roscoe Bay Park (373).
+* Using ORCS as the backbone implies that every reservable offering or experience is fully contained within that park. 
+* At least one case where the reservable offering is not fully contained within the park will nullify this implication
+* At least one example where this does not hold is a backcountry registration offering near Desolation Sound, where the backcountry registration offering covers the park land encompassed by Desolation Sound Park (252), Malaspina Park (6268), Cope Islands Park (?) and Roscoe Bay Park (373).
 
 To accommodate this and regain control of our data backbone, the concept of a 'collection' has been introduced, where a 'collection' is the highest level of categorization where all experiences within a collection are interrelated. We can create, remove, or edit collections as we see fit. In a large majority of cases, a collection will simply contain one park and all the experience contained within it, but in a small handful of situations, such as Desolation Sound, a collection will contain more than one park, and all of the experiences contained within those parks combined.
 
@@ -276,7 +276,7 @@ Activities and facilities form many-to-many relationships, but every activity mu
 |---|---|---|---|
 |pk|`String`|activity::\<acCollectionId>|'activity::bcparks_7'|
 |sk|`String`|\<activityType>::\<activityId>|'dayuse::1'|
-|acCollectionId|`String`|Activity collection ID|'bcparks_7'|
+|collectionId|`String`|Activity collection ID|'bcparks_7'|
 |orcs|`Number`|The ORCS number of the parent protected area|7|
 |displayName|`String`|Display name for the activity|'Cheakamus Lake Day Use'|
 |description|`String`|Description of the facility|'Describes the Cheakamus Lake Day Use activity'|
@@ -525,6 +525,9 @@ Policies follow a **versioning model** rather than direct editing:
 This approach protects users from retroactive policy changes and maintains a clear audit trail.
 
 ### Root Policy Properties
+
+*NEW* Use the [policy configs](https://github.com/bcgov/reserve-rec-api/blob/main/src/handlers/policies/configs.js) for the most up-to-date composition of the schemas. The tables below are more descriptive but may be out of date. The `config` file actually governs how the schemas is currently enforced.
+
 |**Property Name**|**Property Type**|**Definition**|**Example**|
 |---|---|---|---|
 |pk|`String`|policy::\<policyType>::\policyId|'policy::booking::1'|
@@ -638,7 +641,7 @@ Party policies define rules and restrictions for party composition and size. The
 |mustProvideAccessPoints|`Boolean`|Requires users to declare entry/exit points during booking. Used for backcountry sites, remote locations, safety tracking.|`false`|
 
 
-## Permits
+## Permits (not yet used)
 A permit is a document that captures inventory and assigns it to a specific user. It can be thought of a receipt or other proof of purchase that grants a user permission to use a specific asset on a specific date. It also doubles as an administrative record of which inventory items were claimed on which dates and by whom. 
 
 **Asset** -> available on a specific date -> **Inventory** -> claimed by a specific user -> **Permit**
@@ -745,160 +748,6 @@ Some projected user properties for users of all types within the system.
 |creationDate|`DateTime`|Timestamp of original data creation in UTC (meta)|`2024-11-15T00:00:000Z`|
 |lastUpdated|`DateTime`|Timestamp of last update in UTC (meta)|`2024-11-15T00:00:000Z`|
 
-# ENUMs
-#### Schema ENUMs
-```
-protectedArea
-geozone
-facility
-activity
-product
-asset
-policy
-permit
-calendar
-userInfo
-userBookings
-```
-#### Timezone ENUMs
-See [timezones](#timezones).
-```
-America/Vancouver
-America/Edmonton
-America/Fort_Nelson
-America/Creston
-```
-
-#### FacilityType ENUMs
-```
-campground
-structure
-trail
-accessPoint
-naturalFeature
-dayUse
-```
-
-#### FacilitySubType ENUMs
-```
-// structures
-parkingLot
-boatLaunch
-yurt
-building
-cabin
-
-// natural features
-lake
-summit
-pointOfInterest
-bay
-river
-beach
-```
-
-#### ActivityType ENUMs
-```
-frontcountryCamp
-backcountryCamp
-groupCamp
-dayuse
-boating
-cabinStay
-canoe
-```
-
-#### SubActivityType ENUMs
-```
-// frontcountryCamp
-campsite
-walkin
-rv
-
-// backcountryCamp
-reservation
-passport
-
-// groupCamp
-*N/A*
-
-// dayuse
-vehicleParking
-trailUse
-shelterUse
-saniUse
-showerUse
-elecUse
-
-// boating
-dockMooring
-buoyMooring
-
-// cabin
-frontcountry
-backcountry
-
-// canoe
-portionCircuit
-fullCircuit
-```
-#### Season ENUMs
-```
-regular
-offSeason
-summer
-winter
-fall
-spring
-```
-#### Inventory AllocationTypes ENUMs
-```
-flex
-fixed
-```
-#### Facility Status ENUMs
-```
-open
-closed
-```
-
-#### AssetType ENUMS
-```
-// likely important for reservations
-campsite
-rvSite
-trailCapacityUnit
-parkingStall
-parkingStallTrailer
-bunk
-picnicShelter
-
-// less important but still may be used in the future
-gatehouse
-picnicTable
-fireRing
-toilet
-outhouse
-potableWaterSource
-foodCache
-```
-#### PolicyType ENUMs
-```
-booking
-fee
-change
-party
-```
-#### Reservation Window Type ENUMs
-```
-rolling
-fixed
-```
-#### User Role ENUMs
-```
-superadmin
-public
-```
 # API Endpoints
 Subject to change while AWS CDK is implemented over the existing SAM template generated endpoints.
 ## Protected Areas
