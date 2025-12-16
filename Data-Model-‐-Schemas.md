@@ -34,7 +34,7 @@ As Strathcona has ORCS: 1.
 Collection Ids are used heavily in reference data to group multiple items of multiple datatypes together, interrelated by the experience they capture.
 
 ## Protected Areas
-Also known as 'parks' these data types are the backbone of the data model and are uniquely defined by the ORCS of the park. The concept of a protected area is shared by several areas of BC Parks so this definition is analogous to those pre-understood concepts.
+Also known as 'parks' these data types were the backbone of older systems and are uniquely defined by the ORCS of the park. The concept of a protected area is shared by several areas of BC Parks so this definition is analogous to those pre-understood concepts. 
 
 ### Protected Area Properties
 
