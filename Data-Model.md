@@ -67,10 +67,10 @@ The schema explicitly states:
 - Activities are defined by the type of experience and the list of facilities they occur at
 - Activities are the entry point for users to reach products and bookings
 
-### 4. Policy Model (HOW)
-[Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#policies) define how an offering behaves — the rules, constraints, and fees that govern user interactions. Policies are not spatial or temporal; they are governance modules applied to products.
+### 4. Governance Model (HOW)
+A rules engine for the system. [Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#policies) define how an offering behaves — the rules, constraints, and fees that govern user interactions. Policies are not spatial or temporal; they are governance modules applied to products.
 
-### 4. Key Architectural Principles
+### 5. Key Architectural Principles
 #### Experience‑Agnostic Design
 No part of the model assumes:
 - Parks
@@ -95,7 +95,7 @@ The model supports:
 - Multi‑geozone facilities
 - Complex availability rules
 
-### 5. Why This Architecture Works
+### 6. Why This Architecture Works
 - Consistent: All experiences follow the same structural rules.
 - Maintainable: No special‑case logic for specific parks or experience types.
 - Extensible: New offerings can be added through configuration, not code.
