@@ -21,17 +21,17 @@ The reservation platform is built on a flexible, experience‑agnostic data mode
 ### 1. Spatial Model (WHERE)
 The spatial model represents the physical world. It is intentionally modeled as a graph, not a strict hierarchy, because real geography is messy and non‑uniform.
 
-#### Geozone
+#### [Geozone](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#geozones)
 - A geospatial region (e.g., a park, sub‑area, or custom boundary).
 - May contain zero or many facilities.
 - Facilities may belong to multiple geozones.
 - Used for grouping, search, and navigation.
-#### Facility
+#### [Facility](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#facilities)
 - A specific physical location with coordinates (e.g., trailhead, campground, parking lot).
 - May belong to zero or many geozones.
 - May have zero or many activities.
 - Represents the “place” where experiences occur.
-#### Activity
+#### [Activity](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#activities)
 - Defines the type of experience (e.g., “Trail Day Use”, “Backcountry Camping”, “Cabin Stay”).
 - Must be linked to at least one facility (an experience must occur somewhere).
 - Acts as the bridge between spatial and temporal models.
@@ -42,18 +42,18 @@ A flexible, many‑to‑many graph that models real‑world geography.
 
 ### 2. Temporal Model (WHEN)
 The temporal model defines when an activity is offered and how availability is managed. Unlike the spatial graph, this structure is a strict hierarchy.
-#### Product
+#### [Product](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#products)
 - A template describing how an activity is offered (rules, pricing, booking windows, capacity model).
 - Experience‑agnostic: no assumptions about AM/PM, parks, or specific resource types.
 - Multiple products may exist for the same activity (e.g., AM vs PM trail passes).
-#### ProductDate
+#### [ProductDate](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#productdates)
 - A fully resolved, date‑specific instance of a product.
 - Contains all rules and policies applicable on that date.
 - Represents “this experience on this day.”
-#### Inventory
+#### [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#inventory)
 - The smallest unit of availability (e.g., “Pass #24/500”, “Campsite A on July 12”).
 - Tracks capacity and allocation.
-#### Booking
+#### [Booking](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#bookings)
 - A user’s claim on one or more inventory items.
 - Only valid if a complete chain exists:
 Facility → Activity → Product → ProductDate → Inventory → Booking
