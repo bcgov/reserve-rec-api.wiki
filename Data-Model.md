@@ -78,6 +78,7 @@ No part of the model assumes:
 - Campsites vs. trail passes
 - Single‑facility experiences
 - Fixed booking flows
+
 All experience types use the same structures.
 #### Single‑Source‑of‑Truth
 - Spatial data defines *where*
@@ -85,6 +86,7 @@ All experience types use the same structures.
 - Products and dates define *when*
 - Bookings define *who*
 - Policies define *how*
+
 No duplication of business logic across layers.
 #### Scalability
 The model supports:
