@@ -4,6 +4,7 @@ Updated: 2025-12-09
 Author: Team Osprey
 
 #### Changelog
+2025-12-19: Added Summary
 2025-12-09: Split Data model into sections: [Introduction](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model), [Schemas](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas), [ENUMs](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-ENUMs). 
 
 **Note** this data model is a work-in-progress  and is subject to change at any time.
@@ -12,6 +13,90 @@ Author: Team Osprey
 
 ### Goal
 The goal of this document is to outline the datatypes and schemas that will most likely be necessary to move forward with PRDT reservation system as a whole.
+
+# One‑Page Summary
+### Overview
+The reservation platform is built on a flexible, experience‑agnostic data model designed to support any outdoor offering — campsites, cabins, trail passes, backcountry permits, parking, and future experience types. The architecture separates where an experience occurs, what the experience is, and when it is offered. This separation ensures scalability, consistency, and maintainability across the entire system.
+
+### 1. Spatial Model (WHERE)
+The spatial model represents the physical world. It is intentionally modeled as a graph, not a strict hierarchy, because real geography is messy and non‑uniform.
+
+#### Geozone
+- A geospatial region (e.g., a park, sub‑area, or custom boundary).
+- May contain zero or many facilities.
+- Facilities may belong to multiple geozones.
+- Used for grouping, search, and navigation.
+#### Facility
+- A specific physical location with coordinates (e.g., trailhead, campground, parking lot).
+- May belong to zero or many geozones.
+- May have zero or many activities.
+- Represents the “place” where experiences occur.
+#### Activity
+- Defines the type of experience (e.g., “Trail Day Use”, “Backcountry Camping”, “Cabin Stay”).
+- Must be linked to at least one facility (an experience must occur somewhere).
+- Acts as the bridge between spatial and temporal models.
+#### Spatial Summary:
+Geozone ↔ Facility ↔ Activity
+A flexible, many‑to‑many graph that models real‑world geography.
+
+### 2. Temporal Model (WHEN)
+The temporal model defines when an activity is offered and how availability is managed. Unlike the spatial graph, this structure is a strict hierarchy.
+#### Product
+- A template describing how an activity is offered (rules, pricing, booking windows, capacity model).
+- Experience‑agnostic: no assumptions about AM/PM, parks, or specific resource types.
+- Multiple products may exist for the same activity (e.g., AM vs PM trail passes).
+#### ProductDate
+- A fully resolved, date‑specific instance of a product.
+- Contains all rules and policies applicable on that date.
+- Represents “this experience on this day.”
+#### Inventory
+- The smallest unit of availability (e.g., “Pass #24/500”, “Campsite A on July 12”).
+- Tracks capacity and allocation.
+#### Booking
+- A user’s claim on one or more inventory items.
+- Only valid if a complete chain exists:
+Facility → Activity → Product → ProductDate → Inventory → Booking
+#### Temporal Summary:
+Activity → Product → ProductDate → Inventory → Booking
+A clean, linear hierarchy that models availability and time.
+
+### 3. Key Architectural Principles
+#### Experience‑Agnostic Design
+No part of the model assumes:
+- Parks
+- AM/PM
+- Campsites vs. trail passes
+- Single‑facility experiences
+- Fixed booking flows
+All experience types use the same structures.
+#### Single‑Source‑of‑Truth
+- Spatial data defines where
+- Activities define what
+- Products and dates define when
+- Bookings define who
+No duplication of business logic across layers.
+#### UI Flexibility Without Violating System Rules
+UI components should rely on:
+- Product names/descriptions
+- Arrival/departure times
+- Activity/facility relationships
+…rather than inferred or non‑existent properties.
+#### Scalability
+The model supports:
+- New experience types without schema changes
+- Multi‑facility activities
+- Multi‑geozone facilities
+- Complex availability rules
+- Reusable UI components
+
+### 4. Why This Architecture Works
+- Consistent: All experiences follow the same structural rules.
+- Maintainable: No special‑case logic for specific parks or experience types.
+- Extensible: New offerings can be added through configuration, not code.
+- Predictable: UI and API flows can be built around stable relationships.
+- Robust: Bookings cannot exist in invalid states.
+
+End summary.
 
 ## Property Types
 Below is a table of the data types used in the MVD to enforce uniform data representation across all datapoints. 
