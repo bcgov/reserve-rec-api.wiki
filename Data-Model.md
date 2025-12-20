@@ -62,10 +62,13 @@ Activity → Product → ProductDate → Inventory → Booking
 
 A clean, linear hierarchy that models availability and time.
 
-### 3. THE BRIDGE — Activities Connect WHERE and WHEN
+### 3. THE BRIDGE — Activities (WHAT) Connect WHERE and WHEN
 The schema explicitly states:
 - Activities are defined by the type of experience and the list of facilities they occur at
 - Activities are the entry point for users to reach products and bookings
+
+### 4. Policy Model (HOW)
+[Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas#policies) define how an offering behaves — the rules, constraints, and fees that govern user interactions. Policies are not spatial or temporal; they are governance modules applied to products.
 
 ### 4. Key Architectural Principles
 #### Experience‑Agnostic Design
@@ -77,10 +80,11 @@ No part of the model assumes:
 - Fixed booking flows
 All experience types use the same structures.
 #### Single‑Source‑of‑Truth
-- Spatial data defines where
-- Activities define what
-- Products and dates define when
-- Bookings define who
+- Spatial data defines *where*
+- Activities define *what*
+- Products and dates define *when*
+- Bookings define *who*
+- Policies define *how*
 No duplication of business logic across layers.
 #### Scalability
 The model supports:
