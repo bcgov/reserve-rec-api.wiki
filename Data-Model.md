@@ -37,6 +37,7 @@ The spatial model represents the physical world. It is intentionally modeled as 
 - Acts as the bridge between spatial and temporal models.
 #### Spatial Summary:
 Geozone ↔ Facility ↔ Activity
+
 A flexible, many‑to‑many graph that models real‑world geography.
 
 ### 2. Temporal Model (WHEN)
@@ -58,9 +59,15 @@ The temporal model defines when an activity is offered and how availability is m
 Facility → Activity → Product → ProductDate → Inventory → Booking
 #### Temporal Summary:
 Activity → Product → ProductDate → Inventory → Booking
+
 A clean, linear hierarchy that models availability and time.
 
-### 3. Key Architectural Principles
+### 3. THE BRIDGE — Activities Connect WHERE and WHEN
+The schema explicitly states:
+- Activities are defined by the type of experience and the list of facilities they occur at
+- Activities are the entry point for users to reach products and bookings
+
+### 4. Key Architectural Principles
 #### Experience‑Agnostic Design
 No part of the model assumes:
 - Parks
@@ -75,19 +82,12 @@ All experience types use the same structures.
 - Products and dates define when
 - Bookings define who
 No duplication of business logic across layers.
-#### UI Flexibility Without Violating System Rules
-UI components should rely on:
-- Product names/descriptions
-- Arrival/departure times
-- Activity/facility relationships
-…rather than inferred or non‑existent properties.
 #### Scalability
 The model supports:
 - New experience types without schema changes
 - Multi‑facility activities
 - Multi‑geozone facilities
 - Complex availability rules
-- Reusable UI components
 
 ### 4. Why This Architecture Works
 - Consistent: All experiences follow the same structural rules.
