@@ -89,7 +89,7 @@ The model supports:
 - Multi‑geozone facilities
 - Complex availability rules
 
-### 4. Why This Architecture Works
+### 5. Why This Architecture Works
 - Consistent: All experiences follow the same structural rules.
 - Maintainable: No special‑case logic for specific parks or experience types.
 - Extensible: New offerings can be added through configuration, not code.
