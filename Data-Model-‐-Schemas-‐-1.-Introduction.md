@@ -1,0 +1,60 @@
+# Schema Categorization
+
+The PRDT data model organizes all data into the following categories based on expected read/write intensity. This separation allows DynamoDB tables to be tuned for their specific workload patterns.
+
+## Reference Data
+Reference data consists of **long‑lived, persistent, and mostly static** information. It is read frequently and updated infrequently. Reference data is **read‑optimized** and stored in a DynamoDB table configured for high‑read throughput and predictable access patterns.
+
+## Transactional Data
+Transactional data consists of **short‑lived, dynamic, and frequently updated** information. It represents user actions or system events that change often. Transactional data is **write‑optimized** and stored in a DynamoDB table configured for high‑write throughput and rapid mutation.
+
+# Collections and Collection IDs
+
+Historically, the reservation system used parks (protected areas) as the highest level of data categorization. Parks are uniquely identified by their ORCS number — a legally defined identifier managed by an external authority.
+
+This approach has proven too restrictive for a modern reservation system:
+- ORCS values cannot be created, modified, or merged by the system.
+- ORCS boundaries do not always align with real‑world experiences.
+- Some offerings span multiple parks or only portions of parks
+
+### Example: Desolation Sound
+Desolation sound contains in part a single backcountry registration offering that spans multiple protected areas:
+* Desolation Sound Park (ORCS 252)
+* Malaspina Park (ORCS 6268)
+* Cope Islands Park (ORCS ???)
+* Roscoe Bay Park (ORCS 373)
+
+Under an ORCS-centric model, this experience cannot be represented cleanly. 
+
+## Collections
+
+To regain control of the data hierarchy, this data model introduces **collections**.
+
+A **collection** is the highest-level grouping of interrelated experiences in this data model. They are defined by **operational reality**, not legal boundaries. 
+
+A collection may include:
+* one park
+* multiple parks
+* partial areas of parks
+* areas that are not parks at all
+
+This gives the system full flexibility to represent real‑world experiences without being constrained by external legal definitions
+
+## Collection IDs
+A **collectionId** uniquely identifies a collection.
+
+It does not need to follow any external standard - it only needs to be stable and unique.
+
+For collections that relate to BC Parks and the experiences offered by BC Parks, the convention is
+
+```
+bcparks_<ORCS>
+```
+
+### Examples:
+* Strathcona Park (ORCS 1) => `bcparks_1`
+* A multi-park collection could be => `bcparks_252` or `bcparks_252_6268_373`
+
+Collection IDs are used extensively in **reference data** to group related items across multiple schemas, ensuring that all data associated with a shared experience domain can be queried and reasoned about consistently.
+
+
