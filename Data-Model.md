@@ -7,6 +7,7 @@ The architecture intentionally separates the core dimensions of an offering:
 - **What** the experience is (experience context)
 - **When** it is offered (temporal context)
 - **How** it is made available to users and other behaviours (governance context)
+
 By decoupling these dimensions, the model remains scalable, consistent, and maintainable as new experience types, geographies, and operational requirements emerge.
 
 # Why This Data Model Exists
