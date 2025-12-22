@@ -104,6 +104,8 @@ The model supports:
 
 End summary.
 
+# Data Model - Introduction
+
 ## Property Types
 Below is a table of the data types used in the MVD to enforce uniform data representation across all datapoints. 
 
