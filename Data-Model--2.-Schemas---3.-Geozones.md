@@ -1,0 +1,58 @@
+# Geozones
+
+A geozone is a system‑defined spatial region used to group interrelated facilities, activities, and other geolocated data. Its defining feature is a geospatial polygon or bounding box that describes the physical boundary of the geozone. Geozones represent operational or experiential areas of interest — not legal boundaries — and provide a flexible way to describe geospatial regions meaningfully without the context of preexisting datatypes, such as parks/protected areas/subareas.
+
+Protected areas can be extremely large and often contain vast regions with no visitor‑facing features. Geozones allow the system to focus on the specific areas that matter to users and administrators.
+
+Geozones vary in size, but each one is designed to:
+- group features that are meaningfully related
+- be viewable on a single map without losing spatial clarity
+- accurately convey proximity, distance, and relationships
+- support rich search, discovery, and navigation experiences
+
+## Public Use Cases
+Geozones can represent visitor‑facing experiences such as:
+- “Bedwell Lakes” within Strathcona Park
+- “Cheakamus Lake Area” within Garibaldi
+
+A geozone can serve as a landing zone for search queries (e.g., a user searching “bedwell” can be routed directly to the Bedwell Lakes geozone, even though it is only a subregion of Strathcona Park).
+
+## Administrative Use Cases
+Geozones can also group features that share:
+- operational responsibilities
+- maintenance bundles
+- management workflow
+
+This allows staff to work with meaningful operational regions (bundles) rather than legal park boundaries.
+
+## Custom User-Defined Geozones
+Authenticated users may define their own geozones for personal use — for example, marking a favourite backcountry loop or a region they frequently monitor. These user‑defined geozones live in their own collections and do not affect public or administrative geozones.
+
+## DynamoDB Partitioning
+Geozones use a compound primary key:
+
+```
+pk: geozone::<collectionId>
+sk: <geozoneId>
+```
+
+
+Example — BC Parks geozone relating to Garibaldi Provincial Park (ORCS 7)
+```
+pk: geozone::bcparks_7
+sk: 1
+```
+
+Querying this partition returns all geozones associated with the Garibaldi collection, enabling front‑end applications to build spatially meaningful home pages and navigation flows.
+
+Example — User‑Defined Geozone
+pk: geozone::user_12345
+sk: 1
+
+
+High cardinality of `collectionId` ensures DynamoDB performance remains stable regardless of the number of geozones in the system.
+
+# Properties
+Note: The geozone configuration file is the authoritative source for the current schema.
+
+
