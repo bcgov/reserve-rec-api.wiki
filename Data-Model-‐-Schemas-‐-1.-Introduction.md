@@ -57,4 +57,13 @@ bcparks_<ORCS>
 
 Collection IDs are used extensively in **reference data** to group related items across multiple schemas, ensuring that all data associated with a shared experience domain can be queried and reasoned about consistently.
 
+It is important to note:
+
+<h3>Collections are *not* a datatype.</h3>
+
+They do not represent a schema, entity, or object in the data model.
+
+They are purely labels used to associate related reference‑data items.
+
+
 
