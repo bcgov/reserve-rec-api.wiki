@@ -2,11 +2,12 @@ Written: 2024-11-15 Updated: 2025-12-22 Author: Team Osprey
 
 The goal of the PRDT data model is to provide a flexible, experience‑agnostic framework designed to support any outdoor offering — campsites, cabins, trail passes, backcountry permits, parking, and future experience types. The architecture separates where an experience occurs, what the experience is, and when it is offered. This separation ensures scalability, consistency, and maintainability across the entire system.
 
-The architecture intentionally separates the core dimensions of an offering:
+The architecture intentionally separates the [core contextual dimensions](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model-%E2%80%90-Schemas-%E2%80%90-2.-Contexts) of an offering:
 - **Where** an experience occurs (spatial context)
 - **What** the experience is (experience context)
 - **When** it is offered (temporal context)
 - **How** it is made available to users and other behaviours (governance context)
+- **Who** is interacting with it (identity context)
 
 By decoupling these dimensions, the model remains scalable, consistent, and maintainable as new experience types, geographies, and operational requirements emerge.
 
