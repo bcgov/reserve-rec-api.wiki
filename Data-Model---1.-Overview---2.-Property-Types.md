@@ -7,7 +7,7 @@ Below is a table of property data types to enforce uniform data representation a
 |`Boolean`|Primitive Type|
 |`DateTime`*|Full ISO timestamp, eg: `2025-01-01T00:00:00.0000Z`|
 |`Date`*|Calendar date presented as an ISO-8601 Date (YYYY-MM-DD), eg: `2024-07-18`|
-|`Time`*|Time of day in 24h time, presented as an object, eg: `{hour: 12, minute: 30, second: 0}`|
+|`Time`*|Time of day in 24h time, as ISO-8601 time (hh:mm:ss(:fff)), eg `15:30:00`|
 |`Duration`*|A non-specific, continuous span of time, presented as an ISO-8601 Duration, eg: `P14D` (14 days)|
 |`Interval`*|A specific, continuous span of time with a start and end, bound by ISO-8601 timestamps or a timestamp and a duration|
 |`Array<propertyType>|An array of `propertyType`|
