@@ -6,7 +6,7 @@ Below is a table of property data types to enforce uniform data representation a
 |`Number`|Primitive type|
 |`Boolean`|Primitive Type|
 |`DateTime`*|Full ISO timestamp, eg: `2025-01-01T00:00:00.0000Z`|
-|`Date`*|Calendar date presented as an object, eg: `{year: 2024, month: 7, day: 18}`|
+|`Date`*|Calendar date presented as an ISO-8601 Date (YYYY-MM-DD), eg: `2024-07-18`|
 |`ISODate`*|Calendar date presented as `YYYY-MM-DD`|
 |`Time`*|Time of day in 24h time, presented as an object, eg: `{hour: 12, minute: 30, second: 0}`|
 |`Duration`*|A non-specific, continuous span of time, presented as an ISO-8601 Duration, eg: `P14D` (14 days)|
