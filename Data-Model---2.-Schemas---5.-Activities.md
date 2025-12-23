@@ -52,11 +52,5 @@ Collection IDs:
 - are simple labels used to group related reference‑data items
 User‑defined activities may also exist in the future, and would be stored in their own collections (e.g., activity::user_<userId>).
 
-Activity Properties
+# Properties
 Note: The activity configuration file is the authoritative source for the current schema.
-The table below is descriptive and may not reflect the latest enforced structure.
-
-(Insert your property table here.)
-
-If you’d like, I can help you rewrite the Products section next so the entire experience flow (Activity → Product → ProductDate → Inventory) reads cleanly and consistently.
-
