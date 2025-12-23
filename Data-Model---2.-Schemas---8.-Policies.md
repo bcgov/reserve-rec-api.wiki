@@ -1,0 +1,231 @@
+# Policies
+
+Policies define the rules that govern how reservations behave across the entire system.
+
+They describe:
+- when users can make reservations
+- how users can modify or cancel existing reservations
+- who can participate in the experience they are reserving
+- what they will be charged for the experience
+
+Policies are reusable, versioned rulesets that allow BC Parks to manage complex governance without duplicating logic across thousands of products and productDates.
+
+Although each policy type focuses on a different aspect of reservation behaviour, they all share a common structure and lifecycle:
+- They are reusable - a single policy can apply to many products.
+- They are versioned - once they are referenced to make bookings, they are immutable to that booking
+- They are resolved into productDates - all policy logic is denormalized into each productDate for fast, predictable evaluation.
+- They support granular behaviour - products can specify alternate policies for specific dates or seasons.
+
+Policies allow the system to express governance rules in a consistent, maintainable way. Without policies, each product would need to embed its own governance rules, leading to duplication, drift, and inconsistent behaviour. By centralizing policy rules into policy objects:
+- BC Parks can update rules in one place.
+- Products remain lightweight and focused on describing the offering.
+- ProductDates can be generated with fully resolved, immutable governance rules, and regenerated easily if necessary.
+- Bookings retain the exact rules that applied at the time of purchase. 
+
+Policies are the backbone of the system's governance model.
+
+## Shared Policy Concepts
+Every policy has:
+- a policy type (booking, change, party, fee)
+- a policyId (the logical identifier)
+- a policyIdVersion (the version number)
+- a displayName and description
+- metadata such as creation and update timestamps
+
+This ensures policies are easy to reference, audit, and evolve.
+
+Policies are never edited in place. Instead:
+- A new version is created when rules change.
+- Products can preconfigured to always use the latest policy version, or lock in a specific version.
+- Existing bookings retain the old version.
+
+This protects users from retroactive rule changes and provides a clear audit trail.
+
+All policy types share a common evaluation pattern:
+- Policies are evaluated relative to arrivalDate and departureDate.
+- Time‑based rules anchor to local park time, not UTC.
+- Booking windows, change windows, and fee calculations are deterministic.
+- Overrides are applied before denormalization, ensuring ProductDates are immutable.
+
+This makes runtime evaluation simple and predictable.
+
+## Policy Primitives
+Policy primitives are the fundamental building blocks used to define all reservation governance in the system. While the system exposes high-level [policy types](#policy-types), each of these types is ultimately composed from a shared set of primitives. These primitives provide consistent vocabulary for expressing rules, ensure predictable, deterministic behaviour across products, and make the policy layer extensible as new reservation models are introduced.
+
+Understanding these primitives is essential for understanding how policies work, how overrides behave, and how ProductDates are generated.
+
+All policies are composed from these seven primitives:
+- [Temporal Window Primitive](#temporal-window-primitive) — define when an action is allowed
+- [Temporal Anchor Primitive](#temporal-anchor-primitive) — define what point in time rules are relative to
+- [Temporal Duration Primitive](#temporal-duration-primitive) — define how long something must or may last
+- [Interval Primitive](#interval-primitive) — define groups of dates that behave as a unit
+- [Eligibility Primitive](#eligibility-primitive) — define who or what qualifies
+- [Financial Primitive](#financial-primitive) — define what fees apply and when
+- [Action Primitive](#action-primitive) — define which operations are permitted
+
+Each primitive is small and self‑contained, but together they can express the full complexity of reservation governance.
+
+### Temporal Anchor Primitive
+
+The date or time that temporal calculations are relative to.
+
+Examples:
+- Arrival Date (00:00 local time)
+- Departure Date (00:00 local time)
+- Reservation Date
+- Fixed calendar datetimes (e.g., “Jan 17 at 08:00 local time”)
+
+Anchor rules ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
+
+Schema:
+```js
+TemporalAnchor: {
+   anchor: TemporalAnchorEnum;   // ENUM of available temporal anchors
+   offset?: string;              // optional - time-of-day offset (00:00 is default)
+   timezone?: string;            // optional - IANA timezone identifier (America/Vancouver is default)
+   fixedDate?: string;           // optional - calendar date if anchor = fixedDate
+}
+
+TemporalAnchorEnum: {
+   "arrivalDate",
+   "departureDate",
+   "reservationDate",
+   "fixedDate"
+}
+```
+
+Example: 
+```json
+"temporalAnchor": {
+   "anchor": "arrivalDate"
+   "offset": "00:00",
+   "timezone": "America/Vancouver"
+}
+```
+
+### Temporal Duration Primitive
+
+The length of time of an event.
+
+Examples:
+- Minimum/maximum stay length
+- Length of a rolling reservation window (4 months in advance, two days in advance)
+- Minimum notice before arrival
+- Penalty windows (“changes within 48 hours incur a fee”)
+
+Duration rules allow the system to express constraints that depend on how long something lasts, not just when it occurs.
+
+### Temporal Window Primitive
+
+When an action is allowed or disallowed. They are comprised of a temporal duration primitive, a temporal anchor primitive, and optionally, a local time zone.
+
+Examples:
+- When reservations open and close
+- When changes/cancellations are permitted
+- When peak pricing or discounts apply
+
+Window rules give the system deterministic control over time‑bounded actions. They are always evaluated relative to a temporal anchor (e.g., arrival date at 00:00, a fixed calendar date, or a local wall‑clock time).
+
+### Interval Primitive
+
+Groups of dates that behave as a unit.
+
+Examples:
+- Holiday weekend minimum‑stay requirements
+- Blackout periods where changes are not allowed
+- Peak season pricing intervals
+- Discount intervals
+
+Intervals allow the system to express rules like “if you book any date in this block, special rules apply.”
+
+### Eligibility Primitive
+
+Whether a user, booking, or inventory item qualifies for an action.
+
+Examples:
+- Age requirements for the named occupant
+- Party size limits
+- Vehicle limits
+- Discount eligibility (senior, youth, program‑based)
+- Which bookings are eligible for changes
+
+Eligibility rules ensure that actions are only allowed when the user or booking meets specific criteria.
+
+### Financial Primitive
+
+What fees apply and under what conditions.
+
+Examples:
+- Nightly camping fees
+- Reservation fees
+- Change/cancellation fees
+- Penalties for late changes
+- Discounts and fee modifiers
+
+Financial rules determine the monetary impact of user actions and must be deterministic and versioned for auditability.
+
+### Action Primitive
+
+Which actions are allowed, restricted, or prohibited.
+
+- Whether bookings are allowed.
+- Whether changes or cancellations are allowed.
+- Whether multi‑unit bookings are allowed.
+
+Action rules define the operational boundaries of each policy type.
+
+## How Primitives Compose into Policy Schemas
+
+Policy primitives are the foundational building blocks of the reservation governance model. Each primitive represents a small, focused concept—such as a time window, a duration constraint, or an eligibility requirement. Policy types (Booking, Change, Party, Fee) are not independent inventions; they are compositions of these primitives arranged to express the rules relevant to each domain.
+
+## Policy Types
+The system defines four core policy types:
+- [Booking Policy](#booking-policies) — when users can book and how stays are structured
+- [Change Policy](#change-policies) — how reservations can be modified or cancelled
+- [Party Policy](#party-policies) — who can participate and how groups are structured
+- [Fee Policy](#fee-policies) — what users pay and how charges are calculated
+
+Each type has its own schema and composition of primitives, described in the following sections.
+
+# Booking Policies
+
+Booking policies govern how inventory becomes available and how users claim it.
+
+They are composed from:
+- Window Primitives — when reservations open and close
+- Anchor Primitives — typically the arrival date at 00:00 local time
+- Duration Primitives — minimum/maximum stay length
+- Interval Primitives — holiday weekends or special‑event blocks
+- Action Primitives — whether booking is allowed
+- Operational Times — check‑in, check‑out, no‑show timing
+
+# Change Policies
+
+Change policies govern how reservations can be modified or cancelled.
+
+They are composed from:
+- Window Primitives — when changes/cancellations are allowed
+- Anchor Primitives — usually arrival or departure date
+- Duration Primitives — notice periods, penalty thresholds
+- Interval Primitives — blackout periods
+- Eligibility Primitives — which bookings or users qualify
+- Financial Primitives — change fees, penalties, forfeitures
+- Action Primitives — whether changes/cancellations are allowed
+
+# Party Policies
+
+Party policies govern who can participate in a reservation.
+
+They are composed from:
+- Eligibility Primitives — age, party size, vehicles, group composition
+- Action Primitives — whether multi‑unit bookings are allowed
+
+# Fee Policies
+
+Fee policies govern what users pay and when fees apply.
+
+They are composed from:
+- Financial Primitives — nightly fees, reservation fees, discounts
+- Interval Primitives — peak season pricing, discount periods
+- Anchor Primitives — typically arrival date for nightly fees
+
