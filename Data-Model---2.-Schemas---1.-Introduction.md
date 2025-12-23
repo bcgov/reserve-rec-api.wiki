@@ -43,7 +43,7 @@ This gives the system full flexibility to represent real‑world experiences wit
 ## Collection IDs
 A **collectionId** uniquely identifies a collection.
 
-It does not need to follow any external standard - it only needs to be stable and unique.
+It does not need to follow any external standard - it only needs to be stable and unique, and be free of URL-reserved characters as they often appear in API paths.
 
 For collections that relate to BC Parks and the experiences offered by BC Parks, the convention is
 
