@@ -1,0 +1,140 @@
+# Inventory
+
+Inventory represents the most granular, indivisible unit of an offering.
+
+It is the smallest piece of availability that can be claimed by exactly one user at a time. Once an inventory unit is claimed, it cannot be claimed by anyone else for the same date.
+
+Inventory always corresponds to:
+- a specific offering (what the user gets), and
+- a specific date (when the user gets it).
+
+This makes inventory the foundation of the reservation system’s concurrency model.
+
+### Basic Example of Inventory
+A single tentpad for a single night is one inventory item:
+- Tentpad #43 at Rathtrevor Beach on 2024‑08‑15
+
+If a user claims this inventory item:
+- no other user can claim Tentpad #43 on that date
+- Tentpad #43 may still be available on other dates
+- other tentpads may still be available on the same date
+
+Each date and each asset represents a distinct inventory unit.
+
+### Multiple Asset Example of Inventory
+If a user books Tentpad #43 for three nights:
+- 2024‑08‑15
+- 2024‑08‑16
+- 2024‑08‑17
+They have claimed 3 inventory items (one per night), even though it is a single booking.
+
+If a user books three different tentpads on the same night:
+- Tentpad #43
+- Tentpad #44
+- Tentpad #45
+They have also claimed 3 inventory items, but these represent different assets on the same date.
+
+## Types of Inventory
+
+Inventory comes in two forms: *fixed* and *flex*.
+
+The distinction determines how the system allocates inventory across multi-day stays.
+
+### Fixed Inventory
+
+Fixed inventory refers to inventory tied to a specific [physical asset](#assets) that must remain consistent across all dates of a user's stay.
+
+Examples:
+- a specific campsite
+- a specific cabin
+- a specific parking stall (if assigned parking)
+
+For fixed inventory:
+- the system must allocate the *same asset* for the entire duration of the booking.
+- availability must be checked across all dates for that specific asset
+- even if a campground has availability on all dates, the booking fails if *no single asset* is available for the entire stay
+
+This matches user expectations: campers do not want to switch campsites mid-stay.
+
+### Flex inventory
+
+Flex inventory refers to inventory that is not tied to a specific asset. The system only needs to ensure that *any asset* (capacity) exists on each date of the user's stay.
+
+#### Trail Day Use Example
+* a trail has a capacity limit (e.g., 200 people per day).
+* users claim capacity units, not specific assets.
+* if a user wants to visit for three days, the system only needs to check that capacity exists on each day.
+
+A unit of capacity still counts as an [asset](#asset), but a flexible, non-physical asset that is governed by less-stringent allocation rules than fixed assets.
+
+#### Backcountry Reservations Example
+A counterintuitive, but important case:
+* Backcountry reservations allocate tentpads for campers, but importantly, do NOT assign specific tentpads to specific campers.
+* Users are guaranteed *a* tentpad, but not a specific one.
+* The daily capacity of a backcountry reservation offering equals the number of reservable tentpad assets at that location.
+* Users can stay multiple nights without being assigned to the same tentpad each night YET will not have to switch tentpads mid stay. 
+
+If the system manages capacity the same way trail capacity is managed, then the system only needs to check that capacity exists on each date of stay. If a camper makes a reservation for three nights and the system determines there is capacity on all dates, the camper can pick ANY empty tentpad on their date of arrival and will not have to move for the duration of their stay. 
+
+## Summary
+Inventory is the atomic unit of availability in the system.
+It ensures that:
+- fixed assets remain consistent across multi‑day stays
+- flex assets can be allocated dynamically
+- concurrency is handled safely and efficiently
+- ProductDates can be fulfilled without hot‑item contention
+
+Inventory is where the system enforces the rule:
+
+> “Only one user can claim this unit of availability on this date.”
+
+# Assets
+
+Assets represent persistent, non-temporal physical or conceptual objects that can eventually become [inventory](#inventory) when paired with a product/productDate. They are the "things" BC Parks manages that exist independently of time.
+
+An asset
+* always exists
+* does not change based on time (daily, seasonally, annually, etc)
+* is NOT reservable on its own
+* becomes reservable only when paired with a product that makes it available on specific dates.
+
+Assets are the foundation for *fixed inventory* (physical assets like specific tentpads) and the conceptual anchor for *flex inventory* (conceptual assets like trail capacity).
+
+## Assets vs Inventory
+*Asset* = the persistent object
+*Inventory* = the asset *on a specific date*
+
+Example:
+- *Asset*: Tentpad #43 at Rathtrevor Beach
+- *Inventory*: Tentpad #43 on 2024‑08‑15
+
+The tentpad exists all year, but it only becomes reservable as inventory when a product defines
+- when it is available
+- how it is governed
+- how many exist (in flex asset cases)
+
+The separation keeps the system clean: assets define *what exists*, while products/productDates and inventory define *when it is reservable* and *how it behaves*.
+
+Assets allow the system to:
+- represent physical infrastructure (campsites, cabins, parking stalls)
+- represent conceptual capacity (trail day‑use slots, backcountry tentpad counts)
+- attach metadata (location, images, amenities)
+- supplement map rendering
+- supplement search and discovery
+- support future features like asset‑level analytics or maintenance tracking
+
+Assets are not created or destroyed seasonally — they persist even when the experience is closed or otherwise unavailable.
+
+## Example: Turning an asset into inventory
+A tentpad exists year‑round, but the campground is only open May–September.
+- Asset: Tentpad #43
+- Product: “Rathtrevor Beach Camping – Regular Site”
+- ProductDate: All dates from May 1 to September 30
+- Inventory: Tentpad #43 on each of those dates
+
+The Product is what “activates” the asset for a specific season.
+
+
+
+
+
