@@ -15,6 +15,10 @@ Like geozones, facilities can be:
 Because facilities may belong to different audiences, they are grouped using `collectionIds`.
 - A facility in Strathcona Park (ORCS 1) → facility::bcparks_1
 
+# Properties
+Note: The facility configuration file is the authoritative source for the current schema.
+
+
 
 
 
