@@ -115,6 +115,29 @@ Examples:
 
 Duration rules allow the system to express constraints that depend on how long something lasts, not just when it occurs.
 
+Schema
+```js
+TemporalDuration {
+  // At least one field must be present.
+  years?: number;    // integer ≥ 0
+  months?: number;   // integer ≥ 0
+  weeks?: number;    // integer ≥ 0
+  days?: number;     // integer ≥ 0
+  hours?: number;    // integer ≥ 0
+  minutes?: number;  // integer ≥ 0
+  seconds?: number;  // integer ≥ 0
+}
+```
+- All fields are optional, but at least one must be provided.
+- All values must be non‑negative integers.
+- Durations are not normalized (e.g., { months: 4 } stays as 4 months).
+
+Example:
+```json
+"temporalDuration": {
+  "months": 4
+}
+```
 ### Temporal Window Primitive
 
 When an action is allowed or disallowed. They are comprised of a temporal duration primitive, a temporal anchor primitive, and optionally, a local time zone.
