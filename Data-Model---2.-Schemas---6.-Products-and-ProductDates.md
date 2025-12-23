@@ -1,0 +1,65 @@
+# Products and ProductDates
+
+A product is a specific, governed instance of an activity. Where an activity defines what a visitor can do, a product defines how that experience is generally offered - including its time windows, rules, and operational behaviour. If an activity is the 'experience', the product is the 'offering'.
+
+Products are coupled closely with productDates, which resolve how an experience is offered on a specific calendar day. Products act as the *definition* of the offering. ProductDates act as the *execution* of that offering. Although productDates carry the fully resolved governance rules (booking windows, fees, restrictions, reservable times, etc.), Products remain a critical layer of the model. They provide the structure, identity, and administrative control needed to generate and manage productDates at scale.
+
+For each product, at most one productDate can exist for every date that the system must manage. On dates where no productDate exists, the system is unable to allocate products to users. 
+
+## ProductDates as System Governance Modules
+
+ProductDates are where the system performs the real work of governance. For each date that a product is to be managed in the system, a productDate captures specifically how that management will occur.
+
+Each ProductDate contains:
+- one calendar date (and applicable timezone!)
+- a fully resolved reservation window
+- the resolved change/party rules
+- the resolved fee schedule
+- the capacity used to generate Inventory
+- any other governing rules denormalized to apply to the specific date in question
+
+Because ProductDates are immutable, read‑optimized, and self‑contained, the system can answer operational questions like:
+- “Is this reservable on this date?”
+- “What rules apply on this date?”
+- “How many units remain?”
+
+ProductDates are the authoritative, day‑specific representation of the offering.
+
+## Products as Administrative Management Modules
+
+Even though productDates carry the operational logic, products remain essential for both administrative and public‑facing contexts.
+
+### Public Context
+
+Products define the identity of the offering (public context) and give users meaningful choices such as:
+- “Cheakamus - Trail Day Use – Morning Pass”
+- “Cheakamus - Trail Day Use – Afternoon Pass”
+
+Products also provide stable grouping for search and discovery. Users search for offerings, not dates.
+Products allow the system to answer questions like:
+- “What day‑use options exist at Cheakamus?”
+- “What backcountry camping experiences are available in Cape Scott?”
+
+Products group productDates into meaningful offerings that users can understand. Without products, the system would have to expose hundreds of individual productDates with no grouping or identity. Products allow the public interface to show offerings, not raw dates.
+
+### Administrative Context
+
+Products also define the template used to generate productDates (administrative context). Administrators can use products to
+- set default policies
+- define the date range for the season
+- define the time windows (AM/PM, nightly, hourly)
+- define the metadata and naming
+- regenerate productDates for new seasons
+- apply rule changes to future dates
+
+## Why the System Needs Both
+- ProductDates are the operational backbone of the system. They contain the fully resolved rules, policies, and temporal logic that govern each day.
+- Products are the structural and semantic backbone of the system. They define the offering, group ProductDates, support search, and enable administrators to manage rules and seasons efficiently.
+
+Together, they form a clean separation between:
+- what the offering is (Product)
+- when it exists and how it behaves (ProductDate)
+
+This separation keeps the model scalable, maintainable, and intuitive for both users and administrators.
+
+
