@@ -62,4 +62,6 @@ Together, they form a clean separation between:
 
 This separation keeps the model scalable, maintainable, and intuitive for both users and administrators.
 
+# Properties
 
+See config.
