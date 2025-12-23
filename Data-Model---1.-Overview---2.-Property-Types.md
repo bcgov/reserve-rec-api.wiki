@@ -5,7 +5,7 @@ Below is a table of property data types to enforce uniform data representation a
 |`String`|Primitive type|
 |`Number`|Primitive type|
 |`Boolean`|Primitive Type|
-|`DateTime`*|Full ISO timestamp, eg: `2025-01-01T00:00:00.0000Z`|
+|`DateTime`*|Full ISO timestamp, eg: `2025-01-01T00:00:00.000Z`|
 |`Date`*|Calendar date presented as an ISO-8601 Date (YYYY-MM-DD), eg: `2024-07-18`|
 |`Time`*|Time of day in 24h time, as ISO-8601 time (hh:mm:ss(:fff)), eg `15:30:00`|
 |`Duration`*|A non-specific, continuous span of time, presented as an ISO-8601 Duration, eg: `P14D` (14 days)|
