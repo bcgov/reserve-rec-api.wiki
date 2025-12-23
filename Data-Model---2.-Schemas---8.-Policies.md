@@ -149,6 +149,42 @@ Examples:
 
 Window rules give the system deterministic control over time‑bounded actions. They are always evaluated relative to a temporal anchor (e.g., arrival date at 00:00, a fixed calendar date, or a local wall‑clock time).
 
+```js
+TemporalWindow {
+  anchor: TemporalAnchor;     // required — reference point for both boundaries
+  open?: WindowBoundary;      // optional — if omitted, window has no opening constraint
+  close?: WindowBoundary;     // optional — if omitted, window has no closing constraint
+}
+
+WindowBoundary {
+  offset?: TemporalDuration;      // optional — how far before/after the anchor
+  direction?: "before" | "after"; // required if offset is present
+  timeOfDay?: LocalTime;          // optional — overrides anchor.offset for this boundary
+}
+```
+
+Example: 
+```json
+"temporalWindow": {
+  "anchor": {
+    "anchor": "arrivalDate",
+    "offset": { "hour": 00, "minute": 00 },
+    "timezone": "America/Vancouver"
+  },
+  "open": {
+    "offset": { "months": 4 },
+    "direction": "before",
+    "timeOfDay": { "hour": 7, "minute": 0 }
+  },
+  "close": {
+    "direction": "after",
+    "offset": { "days": 0 },
+    "timeOfDay": { "hour": 23, "minute": 59 }
+  }
+}
+
+```
+
 ### Interval Primitive
 
 Groups of dates that behave as a unit.
