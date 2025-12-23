@@ -7,6 +7,12 @@ A single facility may support zero, one, or many activities, and users may requi
 Although facilities may resemble legacy BC Parks concepts, they are a distinct datatype within this data model and are not derived from any preexisting structure.
 
 ## Relationship to Geozones
+Facilities and geozones are both spatial concepts, but they serve different purposes:
+- Facilities represent physical objects or specific locations.
+- Geozones represent conceptual regions that group multiple facilities, activities, or features.
+
+Even when a facility uses a polygon to describe its footprint, it remains a physical feature, not a regional grouping.
+This distinction keeps the spatial model clear, scalable, and easy to reason about.
 
 Like geozones, facilities can be:
 - system‑defined (BC Parks infrastructure)
