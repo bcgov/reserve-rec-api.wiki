@@ -9,8 +9,8 @@ Below is a table of property data types to enforce uniform data representation a
 |`Date`*|Calendar date presented as an object, eg: `{year: 2024, month: 7, day: 18}`|
 |`ISODate`*|Calendar date presented as `YYYY-MM-DD`|
 |`Time`*|Time of day in 24h time, presented as an object, eg: `{hour: 12, minute: 30, second: 0}`|
-|`Duration`*|A non-specific, continuous span of time, presented as an object, eg: `{days: 14}`|
-|`Interval`*|A specific, continuous span of time with a start and end bound by `DateTimes`|
+|`Duration`*|A non-specific, continuous span of time, presented as an ISO-8601 Duration, eg: `P14D` (14 days)|
+|`Interval`*|A specific, continuous span of time with a start and end, bound by ISO-8601 timestamps or a timestamp and a duration|
 |`Array<propertyType>|An array of `propertyType`|
 |`Enum`|[Enumerator](#enums) - Special type that denotes a single value in a group of predefined/unchanging values|
 |`GeoJSON`|[Valid geoJSON](https://geojson.org/). |
