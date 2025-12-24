@@ -63,6 +63,8 @@ A collection may include:
 
 Collections are not a schema or entity — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
 
+<img alt="image" src="https://github.com/user-attachments/assets/a36b3df9-8877-4925-a9bb-c85e3dbf70cf" />
+
 ## [How Data Is Stored](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#schema-categorization)
 The model separates data into two major categories:
 
