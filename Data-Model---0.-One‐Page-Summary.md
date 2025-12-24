@@ -9,7 +9,7 @@ BC Parks manages a huge variety of experiences. Most are contained entirely with
 The data model provides a unified structure that can represent all of these cases consistently — even as offerings grow or change.
 
 ## [The Five Contexts of Every Experience](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts)
-Every offering in the system is described through five independent “contexts.” Each context answers a different question:
+Every experience in the system is described through five independent “contexts.” Each context answers a different question:
 
 ### 1. Spatial Context — “Where does it happen?”
 Defines the physical place or region.
