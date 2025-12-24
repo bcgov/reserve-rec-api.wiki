@@ -50,9 +50,8 @@ Defines users, roles, and permissions.
 
 Identity influences what people can see or do across all other contexts.
 
-Note that some datatypes fall in to more than one contextual category. This is intentional as these types often provide logical bridges between contexts.
-
-<img width="1646" height="803" alt="image" src="https://github.com/user-attachments/assets/276216ee-f699-4605-8886-9c9a89b7a8ca" />
+Note that some datatypes fall in to more than one contextual category. This is intentional as these types often provide logical bridges between contexts
+<img alt="image" src="https://github.com/user-attachments/assets/3a7596a6-049a-4edd-8f8c-2f3ecb6ceb87" />
 
 ## [Collections — The Top‑Level Grouping](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#collections-and-collection-ids)
 Instead of using legally defined park boundaries (ORCS numbers), the system uses collections — flexible groupings that reflect real‑world operational needs.
