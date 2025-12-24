@@ -43,7 +43,7 @@ Activities are the primary entry point into the booking system. Once a user sele
 
 Activities are therefore the bridge between what the user wants to do and the specific reservable offerings (products).
 
-Collections and User‑Defined Activities
+## Collections and User‑Defined Activities
 Activities are grouped using collectionIds, just like facilities and geozones.
 This ensures that all experience types within a collection can be queried together.
 Collection IDs:
