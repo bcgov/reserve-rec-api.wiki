@@ -18,17 +18,22 @@ The reservation system must support a wide range of experiences across BC Parks 
 - require geospatial context
 - change seasonally
 - depend on both static and dynamic data
+
 The data model provides a unified structure that can represent all of these cases consistently and flexibly.
 
 # Core Principles
+
 The model is built around a few key ideas:
+
 ## 1. Collections as the Top‑Level Grouping
 A collection represents a logical grouping of interrelated experiences.
+
 Unlike protected areas (which are legal boundaries), collections are defined by the system and can:
 - contain one or many parks
 - represent partial areas of parks
 - represent multi‑park experiences
 - represent areas not tied to parks at all
+
 Collections give the system full control over how experiences are grouped.
 → See: Data Model / Collections
 
@@ -36,6 +41,7 @@ Collections give the system full control over how experiences are grouped.
 The system separates data into two categories:
 - Reference Data — long‑lived, mostly static information (e.g., geozones, facilities, activities).
 - Transactional Data — short‑lived, frequently updated information (e.g., bookings, user interactions).
+
 Each category is stored in a DynamoDB table tuned for its read/write patterns.
 → See: Data Model / Reference Data
 → See: Data Model / Transactional Data
@@ -44,6 +50,7 @@ Each category is stored in a DynamoDB table tuned for its read/write patterns.
 All authoritative data is stored in DynamoDB using a compound primary key:
 - pk — groups related items
 - sk — uniquely identifies items within the group
+
 Schemas follow consistent naming conventions to ensure predictable queries and maintainability.
 → See: Data Model / DynamoDB Partitioning
 
