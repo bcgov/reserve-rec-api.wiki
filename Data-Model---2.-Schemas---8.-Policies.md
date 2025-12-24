@@ -85,6 +85,13 @@ TemporalAnchor: {
    timezone?: string;            // optional - IANA timezone identifier (America/Vancouver is default)
    fixedDate?: string;           // optional - calendar date if anchor = fixedDate
 }
+```
+Property|Type|Required|Description  
+-- | -- | -- | --
+anchor | TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted  
+offset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted
+timezone | string |   | America/Vancouver
+fixedDate | string |   | anchor = "fixedDate"
 
 TemporalAnchorEnum: {
    "arrivalDate",
@@ -92,7 +99,7 @@ TemporalAnchorEnum: {
    "reservationDate",
    "fixedDate"
 }
-```
+
 
 Example: 
 ```json
@@ -196,6 +203,27 @@ Examples:
 - Discount intervals
 
 Intervals allow the system to express rules like “if you book any date in this block, special rules apply.”
+
+Schema:
+```js
+Interval {
+  dates: LocalDate[];          // required — list of ISO dates (YYYY-MM-DD)
+  requireAllDates?: boolean;   // optional — default false
+  blockActions?: boolean;      // optional — default false
+}
+```
+Example: Special event pricing applies only if the entire stay covers July 1–3.
+```json
+"interval": {
+  "dates": [
+    "2025-07-01",
+    "2025-07-02",
+    "2025-07-03"
+  ],
+  "requireAllDates": true,
+  "blockActions": false
+}
+```
 
 ### Eligibility Primitive
 
