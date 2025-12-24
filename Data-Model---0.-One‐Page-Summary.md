@@ -15,7 +15,6 @@ Every experience in the system is described through five independent “contexts
 Defines the physical place or region.
 - [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones)
 - [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities)
-- [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities)
 - Protected areas (supporting data)
 
 This allows the system to support multi‑park or partial‑park experiences without duplication.
@@ -24,7 +23,6 @@ This allows the system to support multi‑park or partial‑park experiences wit
 Defines the nature of the experience.
 - [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities)
 - [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
-- [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets)
 
 This layer is experience‑agnostic, so new experience types can be added without restructuring the rest of the model.
 
