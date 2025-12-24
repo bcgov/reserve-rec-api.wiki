@@ -65,7 +65,7 @@ All policies are composed from these seven primitives:
 
 Each primitive is small and self‑contained, but together they can express the full complexity of reservation governance.
 
-### Temporal Anchor Primitive
+## Temporal Anchor Primitive
 
 The date or time that temporal calculations are relative to.
 
@@ -103,7 +103,7 @@ Example:
 }
 ```
 
-### Temporal Duration Primitive
+## Temporal Duration Primitive
 
 The length of time of an event.
 
@@ -138,7 +138,7 @@ Example:
   "months": 4
 }
 ```
-### Temporal Window Primitive
+## Temporal Window Primitive
 
 When an action is allowed or disallowed. They are comprised of a temporal duration primitive, a temporal anchor primitive, and optionally, a local time zone.
 
