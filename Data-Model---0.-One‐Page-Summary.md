@@ -21,7 +21,7 @@ Defines the physical place or region.
 This allows the system to support multi‑park or partial‑park experiences without duplication.
 
 ### 2. Experience Context — “What is the user doing?”
-Defines the nature of the offering.
+Defines the nature of the experience.
 - [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities)
 - [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
 - [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets)
