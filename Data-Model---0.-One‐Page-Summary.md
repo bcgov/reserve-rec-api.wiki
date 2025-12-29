@@ -25,8 +25,8 @@ Every experience in the system is described through five independent “contexts
 
 ### 1. Spatial Context — “Where does it happen?”
 Defines the physical place or region.
-- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones)
-- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities)
+- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - a defined spatial boundary that groups assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
+- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - a specific, physical element that describes real-world infrastructure or natural features that visitors interact with directly. 
 - Protected areas (supporting data)
 
 This allows the system to support multi‑park or partial‑park experiences without duplication.
