@@ -37,7 +37,21 @@ Unlike protected areas (which are legal boundaries), collections are defined by 
 Collections give the system full control over how experiences are grouped.
 → See: Data Model / Collections
 
-## 2. Reference Data vs. Transactional Data
+## 2. Experience-Agnostic Data Structures Through Context Separation
+
+This model is intentionally **experience-agnostic**, meaning no single user interface, workflow, or operation process dictates how the underlying data is structured. Instead, each 'experience' is comprised of core contexts - the 'who, what, where, when, and how' - each of which exposes a consistent, stable interface with the rest of the platform, regardless of what the 'experience' is. 
+
+By separating the domain into these contexts, the model ensures that:
+* public booking flows
+* administrative staff tools
+* payment handling
+* reporting pipelines
+
+...all interact with the same underlying data in the same predictable way, without having to add experience-specific logic. 
+
+This separation allows each experience to evolve independently while the core model remains clean, durable, predictable, and extensible.
+
+## 3. Reference Data vs. Transactional Data
 The system separates data into two categories:
 - Reference Data — long‑lived, mostly static information (e.g., geozones, facilities, activities).
 - Transactional Data — short‑lived, frequently updated information (e.g., bookings, user interactions).
@@ -46,7 +60,7 @@ Each category is stored in a DynamoDB table tuned for its read/write patterns.
 → See: Data Model / Reference Data
 → See: Data Model / Transactional Data
 
-## 3. DynamoDB as the Authoritative Store
+## 4. DynamoDB as the Authoritative Store
 All authoritative data is stored in DynamoDB using a compound primary key:
 - pk — groups related items
 - sk — uniquely identifies items within the group
@@ -54,7 +68,7 @@ All authoritative data is stored in DynamoDB using a compound primary key:
 Schemas follow consistent naming conventions to ensure predictable queries and maintainability.
 → See: Data Model / DynamoDB Partitioning
 
-## 4. OpenSearch for Search and Geospatial Queries
+## 5. OpenSearch for Search and Geospatial Queries
 OpenSearch is used for:
 - full‑text search
 - geospatial search
