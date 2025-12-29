@@ -8,6 +8,18 @@ BC Parks manages a huge variety of experiences. Most are contained entirely with
 
 The data model provides a unified structure that can represent all of these cases consistently — even as offerings grow or change.
 
+## [Collections — The Top‑Level Grouping](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#collections-and-collection-ids)
+Instead of using legally defined park boundaries (ORCS numbers), the system uses collections — flexible groupings that reflect real‑world operational needs.
+A collection may include:
+- one park
+- multiple parks
+- part of a park
+- areas that aren’t parks at all
+
+Collections are not a schema or entity — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
+
+<img alt="image" src="https://github.com/user-attachments/assets/a36b3df9-8877-4925-a9bb-c85e3dbf70cf" />
+
 ## [The Five Contexts of Every Experience](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts)
 Every experience in the system is described through five independent “contexts.” Each context answers a different question:
 
@@ -52,18 +64,6 @@ Identity influences what people can see or do across all other contexts.
 
 Note that some datatypes fall in to more than one contextual category. This is intentional as these types often provide logical bridges between contexts
 <img alt="image" src="https://github.com/user-attachments/assets/3a7596a6-049a-4edd-8f8c-2f3ecb6ceb87" />
-
-## [Collections — The Top‑Level Grouping](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#collections-and-collection-ids)
-Instead of using legally defined park boundaries (ORCS numbers), the system uses collections — flexible groupings that reflect real‑world operational needs.
-A collection may include:
-- one park
-- multiple parks
-- part of a park
-- areas that aren’t parks at all
-
-Collections are not a schema or entity — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
-
-<img alt="image" src="https://github.com/user-attachments/assets/a36b3df9-8877-4925-a9bb-c85e3dbf70cf" />
 
 ## [How Data Is Stored](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#schema-categorization)
 The model separates data into two major categories:
