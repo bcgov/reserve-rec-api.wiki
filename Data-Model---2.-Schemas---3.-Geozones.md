@@ -55,4 +55,14 @@ High cardinality of `collectionId` ensures DynamoDB performance remains stable r
 # Properties
 Note: The geozone configuration file is the authoritative source for the current schema.
 
+# Protected Areas
+
+Also known as 'parks', these datatypes were the backbone of older systems and are uniquely defined by the legally designated ORCS number assigned to each protected area. The concept of a 'park' or 'protected area' is shared by several areas of BC Parks so the definition used in this model is analogous to those pre-understood concepts. 
+
+However, because the preexisting concept of a protected area is rooted in its legal definition, it is unable to change to accommodate the wide range of use cases this data model demands. This makes the protected area datatype a poor candidate for the backbone of this model.
+
+[Collections](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#collections) remain the backbone of the data model, and [geozones](#geozones) remain the datatype at the very top of the data hierarchy. Protected areas can be represented as a subset of geozones and linked to collections as necessary to harmonize any preexisting relationships that must be maintained.  
+
+
+
 
