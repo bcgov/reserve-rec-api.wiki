@@ -25,7 +25,7 @@ The data model provides a unified structure that can represent all of these case
 
 The model is built around a few key ideas:
 
-## 1. Collections as the Top‑Level Grouping
+## 1. [Collections as the Top‑Level Grouping](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#collections-and-collection-ids)
 A collection represents a logical grouping of interrelated experiences.
 
 Unlike protected areas (which are legal boundaries), collections are defined by the system and can:
@@ -37,7 +37,7 @@ Unlike protected areas (which are legal boundaries), collections are defined by 
 Collections give the system full control over how experiences are grouped.
 → See: Data Model / Collections
 
-## 2. Experience-Agnostic Data Structures Through Context Separation
+## 2. [Experience-Agnostic Data Structures Through Context Separation](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts)
 
 This model is intentionally **experience-agnostic**, meaning no single user interface, workflow, or operation process dictates how the underlying data is structured. Instead, each 'experience' is comprised of core contexts - the 'who, what, where, when, and how' - each of which exposes a consistent, stable interface with the rest of the platform, regardless of what the 'experience' is. 
 
@@ -51,7 +51,7 @@ By separating the domain into these contexts, the model ensures that:
 
 This separation allows each experience to evolve independently while the core model remains clean, durable, predictable, and extensible.
 
-## 3. Reference Data vs. Transactional Data
+## 3. [Reference Data vs. Transactional Data](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction)
 The system separates data into two categories:
 - Reference Data — long‑lived, mostly static information (e.g., geozones, facilities, activities).
 - Transactional Data — short‑lived, frequently updated information (e.g., bookings, user interactions).
@@ -60,7 +60,7 @@ Each category is stored in a DynamoDB table tuned for its read/write patterns.
 → See: Data Model / Reference Data
 → See: Data Model / Transactional Data
 
-## 4. DynamoDB as the Authoritative Store
+## 4. [DynamoDB as the Authoritative Store](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---1.-Overview---1.-Data-Storage,-Access,-and-Authority#dynamodb-partitioning)
 All authoritative data is stored in DynamoDB using a compound primary key:
 - pk — groups related items
 - sk — uniquely identifies items within the group
@@ -68,7 +68,7 @@ All authoritative data is stored in DynamoDB using a compound primary key:
 Schemas follow consistent naming conventions to ensure predictable queries and maintainability.
 → See: Data Model / DynamoDB Partitioning
 
-## 5. OpenSearch for Search and Geospatial Queries
+## 5. [OpenSearch for Search and Geospatial Queries](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---1.-Overview---1.-Data-Storage,-Access,-and-Authority#opensearch-partitioning)
 OpenSearch is used for:
 - full‑text search
 - geospatial search
