@@ -25,24 +25,24 @@ Every experience in the system is described through five independent “contexts
 
 ### 1. Spatial Context — “Where does it happen?”
 Defines the physical place or region.
-- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - a defined spatial boundary that groups assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
-- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - a specific, physical element that describes real-world infrastructure or natural features that visitors interact with directly. 
-- Protected areas (supporting data)
+- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - defined spatial boundaries that group assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
+- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - specific, physical elements that describe real-world infrastructure or natural features that visitors interact with directly. 
+- [(Protected areas)](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones#protected-areas) - a legacy datatype representing a legally-defined park unit, represented in this model as a specialized geozone rather than its own datatype. 
 
 This allows the system to support multi‑park or partial‑park experiences without duplication.
 
 ### 2. Experience Context — “What is the user doing?”
 Defines the nature of the experience.
-- [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities)
-- [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
+- [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities) - generalized recreational opportunities - such as camping or trail use - describe what experiences are potentially available to visitors without factoring in when they are actually available or which reservation policies apply.
+- [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - reservable offerings that define what is being booked along with the general policies and other operational parameters that govern how it can be reserved
 
 This layer is experience‑agnostic, so new experience types can be added without restructuring the rest of the model.
 
 ### 3. Temporal Context — “When is it available?”
 Defines schedules and availability.
 - [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
-- [ProductDates](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
-- [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets)
+- [ProductDates](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - fully resolved, day-specific configurations of a product that combine the governing policies into a single authoritative snapshot for that date.
+- [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets) - date-specific availability records for an asset, representing the smallest unit of reservable capacity and serving as the concurrency boundary for bookings. 
 
 Temporal data changes frequently (seasonally, daily, even hourly), so isolating it keeps the system fast and maintainable.
 
@@ -51,7 +51,7 @@ Defines rules, constraints, and operational behaviour.
 - [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
 - [ProductDates](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates)
 - [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets)
-- [Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies)
+- [Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies) - define the rules and conditions that govern how a product can be reserved or modified. 
 
 Governance can change independently of location, experience type, or schedule.
 
@@ -59,6 +59,7 @@ Governance can change independently of location, experience type, or schedule.
 Defines users, roles, and permissions.
 - Users
 - Bookings
+- Transactions
 
 Identity influences what people can see or do across all other contexts.
 
