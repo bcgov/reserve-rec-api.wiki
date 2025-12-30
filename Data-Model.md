@@ -4,7 +4,7 @@ The goal of the PRDT data model is to provide a flexible, experience‑agnostic 
 
 The architecture intentionally separates the [core contextual dimensions](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts) of an offering:
 - **Where** an experience occurs (spatial context)
-- **What** the experience is (experience context)
+- **What** the experience is (intent context)
 - **When** it is offered (temporal context)
 - **How** it is made available to users and other behaviours (governance context)
 - **Who** is interacting with it (identity context)
