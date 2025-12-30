@@ -31,7 +31,7 @@ Defines the physical place or region.
 
 This allows the system to support multi‑park or partial‑park experiences without duplication.
 
-### 2. Experience Context — “What is the user doing?”
+### 2. Intent Context — “What is the user doing?” or "What does the user want to do?"
 Defines the nature of the experience.
 - [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities) - generalized recreational opportunities - such as camping or trail use - describe what experiences are potentially available to visitors without factoring in when they are actually available or which reservation policies apply.
 - [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - reservable offerings that define what is being booked along with the general policies and other operational parameters that govern how it can be reserved
