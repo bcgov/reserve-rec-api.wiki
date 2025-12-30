@@ -99,6 +99,7 @@ These concepts are related but not interchangeable:
 - Inventory can be present but unavailable, such as when:
    - The parent park or product is closed
    - All capacity is already claimed
+   - The reservation window is not open (too early or too late)
    - A temporary hold prevents immediate allocation
 - When inventory is both present and available, a user may claim it.
 
