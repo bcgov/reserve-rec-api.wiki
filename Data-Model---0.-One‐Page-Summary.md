@@ -73,6 +73,6 @@ OpenSearch is used for:
 It stays synchronized with DynamoDB through DynamoDB streams.
 
 ## In Plain Terms
-The resevations data model works because it treats every experience like a combination of five independent dimensions — where, what, when, how, and who. By keeping these separate, the system can evolve without breaking, scale without redesign, and support any future offering BC Parks wants to introduce.
+This reservations data model works because it treats every experience like a combination of five independent dimensions — where, what, when, how, and who. By keeping these separate, the system can evolve without breaking, scale without redesign, and support any future offering BC Parks wants to introduce.
 
 Read about the data model in more detail [on the wiki.](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model)
