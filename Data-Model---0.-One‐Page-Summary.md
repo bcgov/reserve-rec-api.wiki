@@ -38,7 +38,7 @@ Defines rules, constraints, and operational behaviour. Governance can change ind
 #### Identity Context — “Who is interacting with it?”
 Defines users, roles, and permissions. Identity influences what people can see or do across all other contexts.
 
-## Important Datatypes
+## [Important Datatypes](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction)
 - [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - defined spatial boundaries that group assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
 - [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - specific, physical elements that describe real-world infrastructure or natural features that visitors interact with directly. 
 - [(Protected areas)](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones#protected-areas) - a legacy datatype representing a legally-defined park unit, represented in this model as a specialized geozone rather than its own datatype. 
