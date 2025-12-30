@@ -3,7 +3,7 @@ This data model is intentionally structured around several distinct contexts tha
 
 Each context encapsulates different aspects about any offering:
 - [Spatial context](#spatial-context): **Where** does it occur?
-- [Experience context](#experience-context): **What** is the experience?
+- [Intent context](#intent-context): **What** is the experience?
 - [Temporal context](#temporal-context): **When** is it available?
 - [Governance context](#governance-context): **How** is it governed, restricted, or made available to users?
 - [Identity context](#identity-context): **Who** is interacting with it?
@@ -30,9 +30,9 @@ By isolating spatial data, the system avoids unnecessary duplication and can sup
 - user‑defined regions
 - future non‑park experiences
 
-## Experience Context
+## Intent Context
 
-"What is the user wanting to do?"
+"What is the user doing?/What is the user wanting to do?"
 
 Experience context defines the nature of the offering itself.
 
