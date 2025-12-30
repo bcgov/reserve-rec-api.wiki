@@ -76,6 +76,41 @@ A counterintuitive, but important case:
 
 If the system manages capacity the same way trail capacity is managed, then the system only needs to check that capacity exists on each date of stay. If a camper makes a reservation for three nights and the system determines there is capacity on all dates, the camper can pick ANY empty tentpad on their date of arrival and will not have to move for the duration of their stay. 
 
+## Seeding Inventory
+
+Inventory is the most granular unit of an offering, and therefore provides the clearest, most accurate representation of its *availability*. Any availability check, whether for a single date or an entire season, ultimately depends on the state of the underlying inventory. But before the system can report availability, the inventory must already exist. This raises an important question: when and how does inventory come into existence?
+
+Products and ProductDates, configured by system administrators, define the operational scaffolding from which inventory is generated. Administrators determine how far into the future they want the system to support bookings, configure the product accordingly, and then run a generation script that seeds inventory for that window.
+
+Ideally, this generation occurs well before the public begins browsing or reserving. Without pre‑seeded inventory, the system has nothing to allocate, and users may encounter gaps or degraded functionality.
+
+However, generating too far into the future introduces its own risks. The farther ahead inventory is created, the more likely it is that operational details will change, requiring reconfiguration and reseeding. This can be complex and costly, especially if the product is already active and has existing bookings.
+
+Products should also define sensible default behaviours for cases where the system cannot locate related inventory, ensuring predictable and user‑friendly outcomes.
+
+## Present vs Available
+
+Inventory has two distinct qualities: **presence** and **availability**.
+- **Presence** means the inventory exists in the system. Pre‑seeding brings inventory into existence and makes it “present.”
+- **Availability** means the inventory can be claimed by a user.
+
+These concepts are related but not interchangeable:
+- Inventory can only be available if it is also present.
+- Inventory can be present but unavailable, such as when:
+   - The parent park or product is closed
+   - All capacity is already claimed
+   - A temporary hold prevents immediate allocation
+- When inventory is both present and available, a user may claim it.
+
+This distinction allows the system to differentiate between “this inventory exists but cannot be booked” and “this inventory does not exist at all.”
+
+## Infinite Inventory
+Some operational scenarios involve effectively infinite capacity. For example, certain backcountry registration products, such as Cape Scott, do not enforce a hard capacity limit.
+
+To support these cases without breaking the standard presence/availability model, the system seeds a **single inventory item per ProductDate**. When users make bookings, their records reference this inventory item, but the item itself never transitions to an unavailable state. No write operation consumes or locks the inventory.
+
+This approach ensures that infinite‑capacity products behave consistently with finite ones, while maintaining fast reads and avoiding unnecessary concurrency logic.
+
 ## Summary
 Inventory is the atomic unit of availability in the system.
 It ensures that:
