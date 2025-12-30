@@ -19,7 +19,6 @@ Spatial context describes the physical location or region associated with an exp
 Schemas that focus on spatial context include:
 * Geozones
 * Facilities
-* Activities
 * Protected Areas (as a supplementary datatype)
 
 Spatial data answers *where* an experience takes place, independent of what the experience is or when it occurs. Spatial boundaries change slowly, but experiences and schedules change frequently.
@@ -34,14 +33,15 @@ By isolating spatial data, the system avoids unnecessary duplication and can sup
 
 "What is the user doing?/What is the user wanting to do?"
 
-Experience context defines the nature of the offering itself.
+Intent context defines the nature of the offering itself.
 
 Schemas that focus on experience context include:
 * Activities
 * Products
+* ProductDates
 * Inventory
 
-The experience layer answers *what* the experience is, independent of when it is offered. In some cases, the spatial context overlaps, as *where* an experience occurs quite often goes hand in hand with exactly *what* the experience is. Experience definitions evolve over time. New activities or product types can be introduced without restructuring spatial or temporal data. This keeps the model experience‑agnostic and future‑proof.
+The intent layer answers *what* the experience is, independent of when it is offered. In some cases, the spatial context overlaps, as *where* an experience occurs quite often goes hand in hand with exactly *what* the experience is. Intent definitions evolve over time. New activities or product types can be introduced without restructuring spatial or temporal data. This keeps the model experience‑agnostic and future‑proof.
 
 ## Temporal Context
 
@@ -86,6 +86,7 @@ The identity context describes the users, administrators, and system actors who 
 Schemas that focus on identity context include:
 * Bookings
 * Users
+* Transactions
 
 
 
