@@ -70,14 +70,16 @@ The model separates data into two major categories:
 - Short‑lived, frequently updated information (e.g., bookings, user interactions).
 - Stored in a write‑optimized DynamoDB table.
 
-DynamoDB is the authoritative source of truth, using predictable partition keys for consistent access patterns.
+**DynamoDB** is the authoritative source of truth, using predictable partition keys for consistent access patterns. DynamoDB excels at structured queries - in other words, if you know what you're looking for, DynamoDB can get it for you cheaply and quickly. 
 
-OpenSearch is used for:
+**OpenSearch** is used for:
 - full‑text search
 - geospatial search
 - browsing and discovery
 
-It stays synchronized with DynamoDB through DynamoDB streams.
+It stays synchronized with DynamoDB through DynamoDB streams. OpenSearch excels where DynamoDB is weak - unstructured, fuzzy searching - and therefore serves as a supplementary data management tool. 
+
+In both public and administrative user stories, the system will drive users towards DynamoDB queries as their journey gets more and more specific, but OpenSearch remains to serve broader browsing and discovery use cases.  
 
 ## In Plain Terms
 This reservations data model works because it treats every experience like a combination of five independent dimensions — where, what, when, how, and who. By keeping these separate, the system can evolve without breaking, scale without redesign, and support any future offering BC Parks wants to introduce.
