@@ -17,6 +17,11 @@ It should always begin with the **schema name** of the datatype the `pk` identif
 
 Additional scoping properties should be appended when needed. For example, the `collectionId` is the backbone that groups experiences together logically. Appending `collectionId` will scope the partition to focus on items related by `collectionId`. 
 
+```js
+// Example pk for geozone for collection with collectionId bcparks_1
+pk: geozone::bcparks_1                           
+```
+
 ## Sort Key (sk)
 The sort key uniquely identifies an item **within** a partition.
 
@@ -26,8 +31,14 @@ General sk rules:
 * If the number of items in a partition is **unbounded**
    * If the **order** items are created in matters, or the `sk` is to remain **human-readable**, use an atomically incrementing **identifier**.
    * If the **order** does not matter and the `sk` does not need to remain **human-readable**, a UUID may suffice (less overhead on POST).
-* If the number of items in a partition is **finite**, use naturally unique properties to distinguish the pk (e.g., dates),
+* If the number of items in a partition is projected to remain theoretically **finite**, use naturally unique properties to distinguish the item within a partition (e.g., productDates will have at most 1 item per day in each productDate partition, so use the short date to distinguish partition items),
 * Some schemas may use a combination of approaches
+
+```
+// Example pk/sk: productDate for 2025-12-31 for product #1 of dayuse activity #1 in collection bcparks_1 
+pk: productDate::bcparks_1::dayuse::1
+sk: 1::2025-12-31
+```
 
 ## Global Identifiers and GSIs
 
