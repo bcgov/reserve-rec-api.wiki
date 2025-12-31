@@ -17,7 +17,7 @@ This approach has proven too restrictive for a modern reservation system:
 - ORCS boundaries do not always align with real‑world experiences.
 - Some offerings span multiple parks or only portions of parks
 
-### Example: Desolation Sound
+### Example - Desolation Sound
 Desolation sound contains in part a single backcountry registration offering that spans multiple protected areas:
 * Desolation Sound Park (ORCS 252)
 * Malaspina Park (ORCS 6268)
@@ -42,7 +42,7 @@ This gives the system full flexibility to represent real‑world experiences wit
 
 <img width="810" height="796" alt="image" src="https://github.com/user-attachments/assets/1505bf78-8008-4933-94f2-b47d91451dd2" />
 
-With collections, we can represent the aforementioned [Desolation Sound](#example:-desolation-sound) scenario as shown in the following image.
+With collections, we can represent the aforementioned [Desolation Sound](#example---desolation-sound) scenario as shown in the following image.
 
 <img width="900" height="602" alt="image" src="https://github.com/user-attachments/assets/a5f6f82c-711b-48d5-a4be-0d9113adcd1b" />
 
