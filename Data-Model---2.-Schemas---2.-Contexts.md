@@ -92,9 +92,15 @@ Schemas that focus on identity context include:
 
 # User Journey Phases
 
-Public visitors and administrative staff must be able to navigate the reservation system intuitively, without needing deep knowledge of the underlying data model. Across both groups, most journeys follow three distinct phases of interaction.
+Public visitors and administrative users alike must be able to navigate the reservation system intuitively, without needing deep knowledge of the underlying data model. Across both groups, most user journeys follow three distinct phases of interaction.
 
-<img width="1077" height="1327" alt="reservations_data_model-User Journey Phases drawio" src="https://github.com/user-attachments/assets/19a0c7c0-386a-4d2d-b3cb-78a526b7b08e" />
+- [Discovery](#discovery-phase)
+- [Alignment](#alignment-phase)
+- [Commitment](#commitment-phase)
+
+Public visitors move through these phases as personal user journeys, while administrative users interact with these phases as functional domains.
+
+<img alt="reservations_data_model-User Journey Phases drawio" src="https://github.com/user-attachments/assets/19a0c7c0-386a-4d2d-b3cb-78a526b7b08e" />
 
 ## Discovery Phase
 
@@ -115,7 +121,7 @@ Schemas that support the Discovery Phase are
 
 These schemas form a loosely hierarchical, many‑to‑many network that supports non‑linear exploration. They allow users to browse the system at a high level—by place or by activity—before narrowing down to specific offerings. Together, they cover the **spatial** and **intent** context of the model.
 
-### User Questions Answered in the Discovery Phase
+### Public User Questions Answered in the Discovery Phase
 
 - **"I know where I want to go**, but I dont know what's available or when" 
    - Navigate to a geozone or facility and see the activities associated with the location.
@@ -129,6 +135,8 @@ None of the Discovery Phase schemas include **temporal** context. This makes the
 - **"I know when I want to go**, but I don't know where or what I want to do"
 
 ...difficult to answer at this stage. Supporting this journey would require live availability indexing across the entire system - something only possible once the operational data model is fully stable. This makes it a strong candidate for future enhancement rather than a core Discovery Phase feature.
+
+Administrative users may be responsible for crafting entities that support the Discovery Phase, such as managing activities, facilities, and geozones to support current BC Parks experiences and offerings.
 
 ## Alignment Phase
 
@@ -148,10 +156,46 @@ Schemas that support the Alignment Phase are:
 - ProductDates
 - Inventory
 
-These schemas introduce the **temporal** and **governance** contexts absent in the Discovery Phase. Together, they form the bridge between high-level exploration 
+These schemas introduce the **temporal** and **governance** contexts absent in the Discovery Phase. Together, they form the bridge between high-level exploration and concrete booking options. Regardless of how users arrived from the Discovery Phase, the Alignment Phase answers:
 
+- **"I see what they've got in relation to what I want"**
 
+... and ensures the user is looking at **valid, operationally grounded choices**. 
 
+Administrative users operate heavily in the Alignment Phase, acting as system stewards. They ensure that the offerings presented to the public are correct, operational, and aligned with policy and capacity business rules. 
+
+## Commitment Phase
+
+Once public users have identified a specific offering that aligns with their intent, they enter the **Commitment Phase**. This is where the system formalizes the user's choice by allocating inventory, applying policies, and completing financial transactions. It is the moment where a user's interest becomes an operational obligation.
+
+In this phase, the system must ensure that
+- The inventory being claimed is valid and unambiguously owned
+- The governing rules are correctly applied
+- The user's identity and party details are captured
+- Financial transactions, if any, are processed
+- The booking is recorded in a durable, auditable form
+
+Schemas that support the Commitment Phase are
+
+- Bookings
+- Users
+- Transactions
+- Policies
+
+Regardless of path, the Commitment Phase answers:
+
+- **"I've got what I want - or the closest available option - and I am ready to commit".**
+
+This phase transforms the user's journey from exploration and evaluation into a legally and operationally binding commitment.
+
+Administrative users participate in the Commitment Phase in two distinct ways:
+
+- As actors who can create, modify, and cancel commitments on behalf of others
+   - Administrators interact with the Commitment Phase schemas with elevated authority and visibility, but the Commitment Phase ensures that administrative actions remain auditable, policy-compliant, and consistent with public actions so as to preserve the operational integrity of the system. 
+- As stewards of the operational rules that govern commitments
+   - Administrators don't just make commitments, they design the conditions under which commitments can occur. 
+
+The Commitment Phase is the most operationally sensitive part of the user journey, where concurrency, policy enforcement, and financial correctness must all converge. Administrators must be able to intervene, correct, and support public users without bypassing the safeguards that prevent double-allocation, financial inconsistencies, or policy violations. 
 
 
  
