@@ -82,7 +82,17 @@ It stays synchronized with DynamoDB through DynamoDB streams. OpenSearch excels 
 In both public and administrative user stories, the system will drive users towards DynamoDB queries as their journey gets more and more specific, but OpenSearch remains to serve broader browsing and discovery use cases.  
 
 ## In Plain Terms
-This reservations data model works because it treats every experience like a combination of five independent dimensions — where, what, when, how, and who. By keeping these separate, the system can evolve without breaking, scale without redesign, and support any future offering BC Parks wants to introduce.
+
+1. **This system sells experiences. Every experience is made of 5 ingredients: where, what, when, how, and who.**
+
+
+2. **This model keeps these ingredients independent enough that they can be mixed and matched in any combination, without rewriting the system when something changes.**
+
+
+3. **This strategic separation is what gives the system its flexibility.
+If we start blending these ingredients together in the wrong places, we lose extensibility and recreate the old system’s problems.** 
+
+The documented KPIs reflect the initial delivery slice (backcountry registrations), but the strategic intent expressed by leadership is to build a unified, extensible reservation platform. This data model was intentionally designed to satisfy both: it supports whichever reservations experience 'slice' must be addressed first, while providing a scalable foundation for all future offerings.
 
 Read about the data model in more detail [on the wiki.](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model)
 
