@@ -90,6 +90,67 @@ Schemas that focus on identity context include:
 * Users
 * Transactions
 
+# User Journey Phases
+
+Public visitors and administrative staff must be able to navigate the reservation system intuitively, without needing deep knowledge of the underlying data model. Across both groups, most journeys follow three distinct phases of interaction.
+
+<img width="1077" height="1327" alt="reservations_data_model-User Journey Phases drawio" src="https://github.com/user-attachments/assets/19a0c7c0-386a-4d2d-b3cb-78a526b7b08e" />
+
+## Discovery Phase
+
+The Discovery Phase is where users begin their journey, typically by arriving on a public‑facing or admin‑facing landing page. At this point, the system cannot assume any level of familiarity. Users may arrive with:
+
+Users may have
+- **Extensive system knowledge** "I know what I am looking for and I know how to find it."
+- **No system knowledge** "I am not sure what I am looking for or how to start looking for it."
+- **Anything in between** A partial understanding of the system and its capabilities.
+
+Because of this wide range of familiarity, the system must introduce itself clearly to newcomers while still allowing experienced users to move quickly. The Discovery Phase is designed to support both: it exposes the breadth of what the system can do while enabling direct navigation for those who already know their path.
+
+Schemas that support the Discovery Phase are 
+
+- Geozones
+- Facilities
+- Activities
+
+These schemas form a loosely hierarchical, many‑to‑many network that supports non‑linear exploration. They allow users to browse the system at a high level—by place or by activity—before narrowing down to specific offerings. Together, they cover the **spatial** and **intent** context of the model.
+
+### User Questions Answered in the Discovery Phase
+
+- **"I know where I want to go**, but I dont know what's available or when" 
+   - Navigate to a geozone or facility and see the activities associated with the location.
+- **"I know what I want to do**, but I don't know where it's available or when"
+   - Search for an activity and the locations where it is offered.
+
+### What the Discovery Phase *cannot* yet answer
+
+None of the Discovery Phase schemas include **temporal** context. This makes the question:
+
+- **"I know when I want to go**, but I don't know where or what I want to do"
+
+...difficult to answer at this stage. Supporting this journey would require live availability indexing across the entire system - something only possible once the operational data model is fully stable. This makes it a strong candidate for future enhancement rather than a core Discovery Phase feature.
+
+## Alignment Phase
+
+Once users understand *what* exists - the places, facilities and activities available in the system - they move into the **Alignment Phase**, where the system begins translating their interests into concrete, reservable offerings. This is the moment where intent meets operational reality.
+
+In this phase, users shift from broad exploration to evaluating specific options. They are no longer asking "What can I do?" but rather:
+
+- **"What does BC Parks offer that matches what I want?"**
+- **"When is it available?"**
+- **"What rules or constraints apply?"**
+
+The Alignment Phase is where the system resolves these questions by mapping user intent to actual, date-specific offerings.
+
+Schemas that support the Alignment Phase are:
+
+- Products
+- ProductDates
+- Inventory
+
+These schemas introduce the **temporal** and **governance** contexts absent in the Discovery Phase. Together, they form the bridge between high-level exploration 
+
+
 
 
 
