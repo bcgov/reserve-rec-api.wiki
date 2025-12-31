@@ -24,7 +24,10 @@ Desolation sound contains in part a single backcountry registration offering tha
 * Cope Islands Park (ORCS ???)
 * Roscoe Bay Park (ORCS 373)
 
-Under an ORCS-centric model, this experience cannot be represented cleanly. 
+
+Under an ORCS-centric model, this experience cannot be represented cleanly. With collections, we can represent the experience as shown in the following image.
+
+<img width="909" height="591" alt="image" src="https://github.com/user-attachments/assets/85439994-b566-474f-a281-7dd23db26173" />
 
 ## Collections
 
