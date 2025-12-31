@@ -34,7 +34,7 @@ General sk rules:
 * If the number of items in a partition is projected to remain theoretically **finite**, use naturally unique properties to distinguish the item within a partition (e.g., productDates will have at most 1 item per day in each productDate partition, so use the short date to distinguish partition items),
 * Some schemas may use a combination of approaches
 
-```
+```js
 // Example pk/sk: productDate for 2025-12-31 for product #1 of dayuse activity #1 in collection bcparks_1 
 pk: productDate::bcparks_1::dayuse::1
 sk: 1::2025-12-31
