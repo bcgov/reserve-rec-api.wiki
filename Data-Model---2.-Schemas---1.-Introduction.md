@@ -27,7 +27,7 @@ Desolation sound contains in part a single backcountry registration offering tha
 
 Under an ORCS-centric model, this experience cannot be represented cleanly. With collections, we can represent the experience as shown in the following image.
 
-<img width="909" height="591" alt="image" src="https://github.com/user-attachments/assets/85439994-b566-474f-a281-7dd23db26173" />
+<img width="900" height="602" alt="image" src="https://github.com/user-attachments/assets/a5f6f82c-711b-48d5-a4be-0d9113adcd1b" />
 
 ## Collections
 
