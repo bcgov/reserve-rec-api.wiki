@@ -20,7 +20,24 @@ A collection may include:
 
 Collections are not a schema or entity — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
 
-<img alt="image" src="https://github.com/user-attachments/assets/a36b3df9-8877-4925-a9bb-c85e3dbf70cf" />
+<img width="829" height="813" alt="image" src="https://github.com/user-attachments/assets/0a15575f-6dde-41f7-8195-acf0097b1c82" />
+
+## [Important Datatypes](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction)
+- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - defined spatial boundaries that group assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
+- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - specific, physical elements that describe real-world infrastructure or natural features that visitors interact with directly. 
+- [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities) - generalized recreational opportunities - such as camping or trail use - that describe what experiences are potentially available to visitors without factoring in when they are actually available or which reservation policies apply.
+- [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - reservable offerings that define what is being booked along with the general policies and other operational parameters that govern how it can be reserved
+- [ProductDates](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - fully resolved, day-specific configurations of a product that combine the governing policies into a single authoritative snapshot for that date.
+- [Assets](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets) - persistent logical units - usually physical but sometimes conceptual - that represent something whose ownership or allocation can change day-to-day. The non-temporal part of **inventory**.
+- [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets) - date-specific availability records for an asset, representing the smallest unit of reservable capacity and serving as the concurrency boundary for bookings. 
+- [Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies) - define the rules and conditions that govern how a product can be reserved or modified. 
+- Users
+- Bookings
+- Transactions
+- [(Protected areas)](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones#protected-areas) - a legacy datatype representing a legally-defined park unit, represented in this model as a specialized geozone rather than its own datatype. 
+
+<img width="928" height="1387" alt="reservations_data_model-Base Model drawio" src="https://github.com/user-attachments/assets/83661e00-64c9-47fc-a361-a7aba48eb3de" />
+
 
 ## [The Five Contexts of Every Experience](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts)
 Every experience in the system is described through five independent “contexts.” Each context answers a different question:
@@ -40,19 +57,7 @@ Defines rules, constraints, and operational behaviour. Governance can change ind
 #### Identity Context — “Who is interacting with it?”
 Defines users, roles, and permissions. Identity influences what people can see or do across all other contexts.
 
-## [Important Datatypes](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction)
-- [Geozones](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones) - defined spatial boundaries that group assets or regions together so products, rules, and availability can be applied consistently across a specific geographic area.
-- [Facilities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---4.-Facilities) - specific, physical elements that describe real-world infrastructure or natural features that visitors interact with directly. 
-- [Activities](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---5.-Activities) - generalized recreational opportunities - such as camping or trail use - that describe what experiences are potentially available to visitors without factoring in when they are actually available or which reservation policies apply.
-- [Products](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - reservable offerings that define what is being booked along with the general policies and other operational parameters that govern how it can be reserved
-- [ProductDates](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---6.-Products-and-ProductDates) - fully resolved, day-specific configurations of a product that combine the governing policies into a single authoritative snapshot for that date.
-- [Assets](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets) - persistent logical units - usually physical but sometimes conceptual - that represent something whose ownership or allocation can change day-to-day. The non-temporal part of **inventory**.
-- [Inventory](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---7.-Inventory-and-Assets) - date-specific availability records for an asset, representing the smallest unit of reservable capacity and serving as the concurrency boundary for bookings. 
-- [Policies](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies) - define the rules and conditions that govern how a product can be reserved or modified. 
-- Users
-- Bookings
-- Transactions
-- [(Protected areas)](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---3.-Geozones#protected-areas) - a legacy datatype representing a legally-defined park unit, represented in this model as a specialized geozone rather than its own datatype. 
+<img width="864" height="1289" alt="reservations_data_model-Contexts drawio" src="https://github.com/user-attachments/assets/14e4dd89-14f9-4df0-a0b6-c2f0b3033e02" />
 
 ## [How Data Is Stored](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---1.-Introduction#schema-categorization)
 The model separates data into two major categories:
