@@ -9,8 +9,9 @@ Below is a table of property data types to enforce uniform data representation a
 |`Date`*|Calendar date presented as an ISO-8601 Date (YYYY-MM-DD), eg: `2024-07-18`|
 |`Time`*|Time of day in 24h time, as ISO-8601 time (hh:mm:ss(:fff)), eg `15:30:00`|
 |`Duration`*|A non-specific, continuous span of time, presented as an ISO-8601 Duration, eg: `P14D` (14 days)|
+|`DurationObj`|A non-specific, continuous span of time, presented as an object, eg: `{days: 14}` (14 days)|
 |`Interval`*|A specific, continuous span of time with a start and end, bound by ISO-8601 timestamps or a timestamp and a duration|
-|`Array<propertyType>|An array of `propertyType`|
+|`Array[propertyType]`|An array of `propertyType`|
 |`Enum`|[Enumerator](#enums) - Special type that denotes a single value in a group of predefined/unchanging values|
 |`GeoJSON`|[Valid geoJSON](https://geojson.org/). |
 |`OSGeo`|[OpenSearch-coded](https://opensearch.org/docs/latest/field-types/supported-field-types/geographic/) geospatial data. OSGeo is used for OpenSearch indexing and may differ from raw GeoJSON in structure or supported geometry types|
