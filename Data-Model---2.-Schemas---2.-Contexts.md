@@ -8,6 +8,8 @@ Each context encapsulates different aspects about any offering:
 - [Governance context](#governance-context): **How** is it governed, restricted, or made available to users?
 - [Identity context](#identity-context): **Who** is interacting with it?
 
+<img width="864" height="1289" alt="reservations_data_model-Contexts drawio" src="https://github.com/user-attachments/assets/a0d6dcad-5325-46f0-ab62-a8da7767a310" />
+
 In the detailed descriptions below, note that some schemas fall in to more than one category. This is intentional as these types often provide logical bridges between contexts.
 
 ## Spatial Context
