@@ -104,7 +104,7 @@ Public visitors move through these phases as personal user journeys, while admin
 
 ## Discovery Phase
 
-The Discovery Phase is where users begin their journey, typically by arriving on a public‑facing or admin‑facing landing page. At this point, the system cannot assume any level of familiarity. Users may arrive with:
+The Discovery Phase is where users begin their journey, typically by arriving on a public‑facing or admin‑facing landing page. At this point, the system cannot assume any level of familiarity.
 
 Users may have
 - **Extensive system knowledge** "I know what I am looking for and I know how to find it."
