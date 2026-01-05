@@ -101,14 +101,14 @@ This geozone might be used to encompass the limits of the Bedwell Trail Area, sh
   "envelope": {
     "type": "envelope",
     "coordinates": [
-      [-125.000, 49.000],
-      [-125.000, 49.000]
+      [-125.610, 49.522],
+      [-125.522, 49.482]
     ]
   },
   "boundaryUrl": "s3://...",
   "location": {
     "type": "point",
-    "coordinates": [-125.000, 49.000]
+    "coordinates": [-125.589, 49.498]
   },
 
   "minMapZoom": 8,
@@ -126,6 +126,10 @@ This geozone might be used to encompass the limits of the Bedwell Trail Area, sh
   "adminNotes": "..."
 }
 ```
+
+<img alt="image" src="https://github.com/user-attachments/assets/3b20f5ee-337c-4581-be8d-22785df35b90" />
+The envelope represented in this geozone.
+
 
 ## Strathcona Provincial Park
 
