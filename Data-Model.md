@@ -18,7 +18,7 @@ A collection may include:
 - part of a park
 - areas that aren’t parks at all
 
-Collections are not a schema or entity — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
+Collections are not a schema or entity (yet) — they’re labels used to group related reference data so the system can reason about an experience domain consistently.
 
 <img width="829" height="813" alt="image" src="https://github.com/user-attachments/assets/0a15575f-6dde-41f7-8195-acf0097b1c82" />
 
