@@ -234,9 +234,36 @@ Examples:
 - Party size limits
 - Vehicle limits
 - Discount eligibility (senior, youth, program‑based)
-- Which bookings are eligible for changes
 
-Eligibility rules ensure that actions are only allowed when the user or booking meets specific criteria.
+Eligibility rules are intentionally flexible. They ensure that actions are only allowed when the user or booking meets specific criteria.
+
+```js
+Eligibility {
+  criteria: EligibilityCriterion[];   // required — list of rules evaluated as AND by default
+  any?: boolean;                      // optional — if true, criteria are OR instead of AND
+}
+
+EligibilityCriterion {
+  field: string;                      // required — attribute being evaluated (e.g., "partySize", "user.age")
+  operator: EligibilityOperator;      // required — comparison operator
+  value: any;                         // required — comparison value (number, string, boolean, enum)
+}
+
+EligibilityOperator:
+  "eq" | "neq" | "lt" | "lte" | "gt" | "gte" |
+  "in" | "notIn" | "exists" | "notExists"
+```
+
+Example: Min named occupant age is 16 AND max party size is 4 people.
+```json
+"eligibility": {
+  "criteria": [
+    { "field": "namedOccupant.age", "operator": "gte", "value": 16 },
+    { "field": "partySize", "operator": "lte", "value": 4 }
+  ],
+  "any": false
+}
+```
 
 ### Financial Primitive
 
@@ -250,6 +277,68 @@ Examples:
 - Discounts and fee modifiers
 
 Financial rules determine the monetary impact of user actions and must be deterministic and versioned for auditability.
+
+```js
+FinancialRule {
+  type: FinancialRuleType;            // required — fee, discount, penalty, modifier
+  amount: Money;                      // required — fixed amount or percentage
+  appliesTo: FinancialTarget;         // required — what the rule applies to
+  conditions?: Eligibility;           // optional — eligibility conditions for this rule
+  intervals?: Interval[];             // optional — date blocks where rule applies
+}
+
+FinancialRuleType:
+  "fee" | "discount" | "penalty" | "modifier"
+
+Money {
+  currency: string;                   // e.g., "CAD"
+  value: number;                      // numeric amount
+  isPercentage?: boolean;             // optional — if true, value is treated as %
+}
+
+FinancialTarget:
+  "reservation" | "nightly" | "perPerson" | "perVehicle" | "perAsset"
+```
+
+Example: Backcountry registrations are $10/adult, $5/youth.
+
+```json
+"backcountryRegistrationAdultFee" : {
+  "type": "fee",
+  "amount": {
+    "currency": "CAD",
+    "value": 10,
+  },
+  "appliesTo": "perAdult",
+  "conditions": {
+    "numberOfAdults": [
+      {
+        "field": "party.adultCount",
+        "operator": "gt",
+        "value": 0
+      } 
+    ]
+  },
+}
+
+"backcountryRegistrationYouthFee" : {
+  "type": "fee",
+  "amount": {
+    "currency": "CAD",
+    "value": 5,
+  },
+  "appliesTo": "perYouth",
+  "conditions": {
+    "numberOfYouths": [
+      {
+        "field": "party.perYouth",
+        "operator": "gt",
+        "value": 0
+      } 
+    ]
+  },
+}
+```
 
 ### Action Primitive
 
