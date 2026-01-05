@@ -101,14 +101,14 @@ This geozone might be used to encompass the limits of the Bedwell Trail Area, sh
   "envelope": {
     "type": "envelope",
     "coordinates": [
-      [-125.XXX, 49.XXX],
-      [-125.XXX, 49.XXX]
+      [-125.000, 49.000],
+      [-125.000, 49.000]
     ]
   },
   "boundaryUrl": "s3://...",
   "location": {
     "type": "point",
-    "coordinates": [-125.XXX, 49.XXX]
+    "coordinates": [-125.000, 49.000]
   },
 
   "minMapZoom": 8,
@@ -145,16 +145,15 @@ This example geozone shows how a park may be represented as a special kind of ge
   "envelope": {
     "type": "envelope",
     "coordinates": [
-      [-125.XXX, 49.XXX],
-      [-125.XXX, 49.XXX]
+      [-125.000, 49.000],
+      [-125.000, 49.000]
     ]
   },
   "boundaryUrl": "s3://...",
   "location": {
     "type": "point",
-    "coordinates": [-125.XXX, 49.XXX]
+    "coordinates": [-125.000, 49.000]
   },
-
   "minMapZoom": 6,
   "maxMapZoom": 16,
   "imageUrls": [
