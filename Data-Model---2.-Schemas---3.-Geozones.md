@@ -83,13 +83,91 @@ Note: The geozone configuration file is the authoritative source for the current
 
 # Examples
 
-## Strathcona Provincial Park
+## Bedwell Trail Area
+
+This geozone might be used to encompass the limits of the Bedwell Trail Area, showing the boundary of the backcountry area and the backcountry camping sites contained within.
 
 ```json
 {
   "pk": "geozone::bcparks_1",
-  "sk": 1,
-   
+  "sk": "2",
+  "schema": "geozone",
+  "globalId": "345fg5e-4b7a-4c9f-9f22-1a4e8c9d77aa",
+  "collectionId": "bcparks_1",
+  "geozoneId": 2,
+  "identifier": 2,
+  "displayName": "Bedwell Trail Area",
+  "description": "The Bedwell Lake Trail area in Strathcona Provincial Park is a steep but well‑built route leading to spectacular subalpine lakes surrounded by rugged mountain peaks, offering some of the park’s best day‑hiking and backcountry camping.",
+  "envelope": {
+    "type": "envelope",
+    "coordinates": [
+      [-125.XXX, 49.XXX],
+      [-125.XXX, 49.XXX]
+    ]
+  },
+  "boundaryUrl": "s3://...",
+  "location": {
+    "type": "point",
+    "coordinates": [-125.XXX, 49.XXX]
+  },
+
+  "minMapZoom": 8,
+  "maxMapZoom": 18,
+  "imageUrls": [
+    "https://...",
+    "https://..."
+  ],
+  "timezone": "America/Vancouver",
+  "isVisible": true,
+  "creationDate": "2026-01-05T22:30:00.000Z",
+  "lastUpdated": "2026-01-05T22:30:00.000Z",
+  "version": 1,
+  "searchTerms": "bedwell lake, baby bedwell lake, cream lake...",
+  "adminNotes": "..."
+}
+```
+
+## Strathcona Provincial Park
+
+This example geozone shows how a park may be represented as a special kind of geozone. An additional field `orcs` pertaining to the ORCS ID, or some other field signifying this special geozone case, could be added if absolutely necessary. 
+
+```json
+{
+  "pk": "geozone::bcparks_1",
+  "sk": "1",
+  "schema": "geozone",
+  "globalId": "8f3c2d1e-4b7a-4c9f-9f22-1a4e8c9d77aa",
+  "collectionId": "bcparks_1",
+  "geozoneId": 1,
+  "identifier": 1,
+  "displayName": "Strathcona Provincial Park",
+  "description": " BC's oldest park on Vancouver Island, offering camping, hiking, and other wilderness experiences.",
+  "envelope": {
+    "type": "envelope",
+    "coordinates": [
+      [-125.XXX, 49.XXX],
+      [-125.XXX, 49.XXX]
+    ]
+  },
+  "boundaryUrl": "s3://...",
+  "location": {
+    "type": "point",
+    "coordinates": [-125.XXX, 49.XXX]
+  },
+
+  "minMapZoom": 6,
+  "maxMapZoom": 16,
+  "imageUrls": [
+    "https://...",
+    "https://..."
+  ],
+  "timezone": "America/Vancouver",
+  "isVisible": true,
+  "creationDate": "2026-01-05T22:30:00.000Z",
+  "lastUpdated": "2026-01-05T22:30:00.000Z",
+  "version": 1,
+  "searchTerms": "buttle lake, strathcona, forbidden plateau, bedwell lake, elk river...",
+  "adminNotes": "..."
 }
 ```
 
