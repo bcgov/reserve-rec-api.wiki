@@ -67,11 +67,13 @@ Collection IDs are used extensively in **reference data** to group related items
 
 It is important to note:
 
-<h3>Collections are *not* a datatype.</h3>
+<h3>Collections are *not* a datatype (yet).</h3>
 
 They do not represent a schema, entity, or object in the data model.
 
 They are purely labels used to associate related reference‑data items.
+
+(In the future, they may need to be converted to a datatype to include collection metadata, like a collection `displayName`).
 
 
 
