@@ -11,6 +11,7 @@ In a potential case where the rules of a product must change on a more frequent 
 Activities and Products may appear similar at first glance - they both describe something a visitor can do, but they serve fundamentally different roles in the system. Keeping them separate preserves clarity in the [discovery experience](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts#discovery-phase), stability in the data model, and flexibility in how offerings evolve over time.
 
 **Activities** describe the place-anchored idea of an experience. They are discoverable at all times, so that site visitors can see the potential experiences that are associated with a specific place, essentially showing 'what the place is known for', even if it is not currently reservable.
+
 **Products** turn the idea of an activity into one or more reservable offerings. They are not always discoverable - typically only when they are being offered - and come complete with the governing rules that enable the site visitor to actually obtain the experience described by the activity. 
 
 If an activity is the 'experience', the product is the 'offering'.
