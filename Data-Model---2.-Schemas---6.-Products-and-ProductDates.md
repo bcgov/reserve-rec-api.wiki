@@ -1,10 +1,19 @@
 # Products and ProductDates
 
-A product is a specific, governed instance of an activity. Where an activity defines what a visitor can do, a product defines how that experience is generally offered - including its time windows, rules, and operational behaviour. If an activity is the 'experience', the product is the 'offering'.
-
-Products are coupled closely with productDates, which resolve how an experience is offered on a specific calendar day. Products act as the *definition* of the offering. ProductDates act as the *execution* of that offering. Although productDates carry the fully resolved governance rules (booking windows, fees, restrictions, reservable times, etc.), Products remain a critical layer of the model. They provide the structure, identity, and administrative control needed to generate and manage productDates at scale.
+A product is a specific, governed instance of an activity. Products are coupled closely with productDates, which resolve how an experience is offered on a specific calendar day. Products act as the *definition* of the offering. ProductDates act as the *execution* of that offering. Although productDates carry the fully resolved governance rules (booking windows, fees, restrictions, reservable times, etc.), Products remain a critical layer of the model. They provide the structure, identity, and administrative control needed to generate and manage productDates at scale.
 
 For each product, at most one productDate can exist for every date that the system must manage. On dates where no productDate exists, the system is unable to allocate products to users. 
+
+In a potential case where the rules of a product must change on a more frequent cadence than daily, consider using multiple products for each change in rules. 
+
+## Products vs. Activities
+
+Activities and Products may appear similar at first glance - they both describe something a visitor can do, but they serve fundamentally different roles in the system. Keeping them separate preserves clarity in the [discovery experience](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts#discovery-phase), stability in the data model, and flexibility in how offerings evolve over time.
+
+**Activities** describe the place-anchored idea of an experience. They are discoverable at all times, so that site visitors can see the potential experiences that are associated with a specific place, essentially showing 'what the place is known for', even if it is not currently reservable.
+**Products** turn the idea of an activity into one or more reservable offerings. They are not always discoverable - typically only when they are being offered - and come complete with the governing rules that enable the site visitor to actually obtain the experience described by the activity. 
+
+If an activity is the 'experience', the product is the 'offering'.
 
 ## ProductDates as System Governance Modules
 
@@ -35,10 +44,10 @@ Products define the identity of the offering (public context) and give users mea
 - “Cheakamus - Trail Day Use – Morning Pass”
 - “Cheakamus - Trail Day Use – Afternoon Pass”
 
-Products also provide stable grouping for search and discovery. Users search for offerings, not dates.
+Products also provide stable groupings following search and discovery. Users search for experiences, which are reconciled into offerings by products.
 Products allow the system to answer questions like:
-- “What day‑use options exist at Cheakamus?”
-- “What backcountry camping experiences are available in Cape Scott?”
+- “What day‑use options currently exist at Cheakamus and are available to reserve?”
+- “What backcountry camping experiences are currently available in Cape Scott?”
 
 Products group productDates into meaningful offerings that users can understand. Without products, the system would have to expose hundreds of individual productDates with no grouping or identity. Products allow the public interface to show offerings, not raw dates.
 
@@ -58,7 +67,7 @@ Products also define the template used to generate productDates (administrative 
 
 Together, they form a clean separation between:
 - what the offering is (Product)
-- when it exists and how it behaves (ProductDate)
+- when it exists and how it behaves on a granular time scale (ProductDate)
 
 This separation keeps the model scalable, maintainable, and intuitive for both users and administrators.
 
