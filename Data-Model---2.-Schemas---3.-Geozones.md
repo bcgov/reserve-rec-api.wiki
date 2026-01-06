@@ -59,7 +59,7 @@ Note: The geozone configuration file is the authoritative source for the current
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 | `pk`                | String        | Partition key for the geozone. Always begins with `geozone::<collectionId>`. Groups all geozones within a collection. |
-| `sk`                | String              | Sort key uniquely identifying the geozone within the partition. Typically a stable, URL‑safe identifier (e.g., `buttle-lake-core`). |
+| `sk`                | String              | Sort key uniquely identifying the geozone within the partition. Typically `geozoneId` |
 |`schema`|String|The datatype/schema. Will always be 'geozone' for geozones|
 | `globalId`          | String| UUID used for GSIs and cross‑collection lookups. |
 | `collectionId`      | String              | Identifier linking the geozone to its operational collection (e.g., `bcparks_1`). |
