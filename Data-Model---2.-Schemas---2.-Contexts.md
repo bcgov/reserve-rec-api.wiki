@@ -177,7 +177,8 @@ Questions that this future state can help answer:
 
 #### Search by ActivityType
 
-Activities include both an activityType (the generalized experience) and a location‑scoped identity that distinguishes where that experience occurs. For example, Backcountry Camping at Bedwell Lake and Backcountry Camping at Elk River share the same activityType but represent different activities.
+Activities include both an activityType (the generalized experience) and a location‑scoped identity that distinguishes where that experience occurs. For example, Backcountry Camping in Strathcona Park and Backcountry Camping in E.C. Manning Park share the same activityType but occur in vastly different locations, and are therefore represented by different activities.
+
 Some visitors may begin their journey with a clear sense of what they want to do, but little or no preference for where it happens. Searching by activityType supports this intent, but because there are only a small number of activityTypes, a query at this level can return a very large set of results.
 
 Questions this future state can help answer:
