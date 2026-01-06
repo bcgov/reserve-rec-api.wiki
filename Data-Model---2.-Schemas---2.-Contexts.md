@@ -119,14 +119,21 @@ Schemas that support the Discovery Phase are
 - Facilities
 - Activities
 
-These schemas form a loosely hierarchical, many‑to‑many network that supports non‑linear exploration. They allow users to browse the system at a high level—by place or by activity—before narrowing down to specific offerings. Together, they cover the **spatial** and **intent** context of the model.
+These schemas form a loosely hierarchical, many‑to‑many network that supports non‑linear exploration. They allow users to browse the system at a high level—by place or by activityType—before narrowing down to specific offerings. Together, they cover the **spatial** and **intent** context of the model.
 
 ### Public User Questions Answered in the Discovery Phase
 
 - **"I know where I want to go**, but I dont know what's available or when" 
    - Navigate to a geozone or facility and see the activities associated with the location.
-- **"I know what I want to do**, but I don't know where it's available or when"
-   - Search for an activity and the locations where it is offered.
+- **"I know what I want to do, and I have a vague idea of where I want to go**, but I don't know exactly where it's available or when"
+   - Search by activity -> shows activityType and the geozones and facilities where it is offered.
+
+### What the Discovery Phase has difficulty answering
+
+- **"I know what I want to do**, but I don't know when it's available, and I don't care where"
+   - Without any spatial narrowing, a broad activityType (e.g., “backcountry camping”) may return hundreds of results across the province. Many of these results will not be meaningful to the user, who likely has implicit geographic constraints (travel distance, region, familiarity).
+
+This query is still technically supportable, but the system should encourage users to provide at least a general sense of place to avoid overwhelming or irrelevant results.
 
 ### What the Discovery Phase *cannot* yet answer
 
@@ -135,6 +142,17 @@ None of the Discovery Phase schemas include **temporal** context. This makes the
 - **"I know when I want to go**, but I don't know where or what I want to do"
 
 ...difficult to answer at this stage. Supporting this journey would require live availability indexing across the entire system - something only possible once the operational data model is fully stable. This makes it a strong candidate for future enhancement rather than a core Discovery Phase feature.
+
+### Ideal Discovery Flow
+
+The data model is optimized to resolve user intent in the following order:
+
+**where** -> **what** -> **when**
+
+This order was chosen because:
+- Users often begin with a place in mind, even if vague.
+- Activities (intent) become meaningful only once anchored to a location.
+- Temporal context (availability, pricing, policies) can only be resolved once the offering is known
 
 Administrative users may be responsible for crafting entities that support the Discovery Phase, such as managing activities, facilities, and geozones to support current BC Parks experiences and offerings.
 
