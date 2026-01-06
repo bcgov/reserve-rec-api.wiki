@@ -24,6 +24,32 @@ Because facilities may belong to different audiences, they are grouped using `co
 # Properties
 Note: The facility configuration file is the authoritative source for the current schema.
 
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+| `pk`                | String        | Partition key for the item. Always begins with `facility::<collectionId>`. Groups all facilities within a collection. |
+| `sk`                | String              | Sort key uniquely identifying the item within the partition. Typically a combination of `facilityType` and `identifier` |
+|`schema`|String|Item datatype/schema. Will always be 'facility' for facilities|
+| `globalId`          | String| UUID used for GSIs and cross‑collection lookups. |
+| `collectionId`      | String              | Identifier linking the facility to its operational collection (e.g., `bcparks_1`). |
+| `facility`|Number| Identifier uniquely distinguishing this particular facility from other facilities of the same type within the same collection|
+| `identifier`|Number| See `facilityId`|
+| `displayName`              | String              | Human‑readable name of the item. |
+| `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
+|`parentGeozones`|[Primary Key]|A list of geozone keys, used as a secondary grouping mechanism if the facility belongs to multiple geozones that either must be specified, or span collections| 
+| `envelope`          | OSGeo   | Bounding box containing 2D spatial geometry, if it exists.  |
+| `boundaryUrl`       | String  | Spatial footprint geometry, if it exists. Stored in S3 with a reference URL. |
+|`location`|OSGeo|Geospatial point serving as the location of the facility, used for search relevance, sorting, clustering, and map pin placement|
+|`path`|OSGeo| Spatial polyline geometry, if it exists. Usually will refer to a trail or road. May need to be stored as an S3 URL in the future|
+|`minMapZoom`|Number|The smallest zoom level (furthest zoomed out) at which the object will render on a map if it is not in focus|
+|`maxMapZoom`|Number|The largest zoom level (furthest zoomed in) at which the object will render on a map if it is not in focus|
+|`imageUrls`|[String]|Array of urls of images of this data item|
+|`timezone`|String|The IANA string timezone of the spatial data item|
+|`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
+| `creationDate`|DateTime|Timestamp of when the item was first created|
+| `lastUpdated`|DateTime|Timestamp of when the item was last updated|
+|`version`|Number|Data revision number|
+|`searchTerms`|String|Comma-separated list of terms OpenSearch can use to link text searches to this data item|
+|`adminNotes`|String|Administrative notes to describe the data, will never be surfaced to the public|
 
 
 
