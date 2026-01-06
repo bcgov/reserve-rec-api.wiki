@@ -33,9 +33,10 @@ Note: The facility configuration file is the authoritative source for the curren
 | `collectionId`      | String              | Identifier linking the facility to its operational collection (e.g., `bcparks_1`). |
 | `facility`|Number| Identifier uniquely distinguishing this particular facility from other facilities of the same type within the same collection|
 | `identifier`|Number| See `facilityId`|
+| `facilityType`|String|The type of facility the item represents. Some examples include "campground", "accessPoint", and "naturalFeature"|
+| `facilitySubType`|String|If needed, a further categorization of the `facilityType`. Some examples of a "naturalFeature" might include a "lake", "summit" or "waterfall"| 
 | `displayName`              | String              | Human‑readable name of the item. |
 | `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
-|`parentGeozones`|[Primary Key]|A list of geozone keys, used as a secondary grouping mechanism if the facility belongs to multiple geozones that either must be specified, or span collections| 
 | `envelope`          | OSGeo   | Bounding box containing 2D spatial geometry, if it exists.  |
 | `boundaryUrl`       | String  | Spatial footprint geometry, if it exists. Stored in S3 with a reference URL. |
 |`location`|OSGeo|Geospatial point serving as the location of the facility, used for search relevance, sorting, clustering, and map pin placement|
@@ -51,6 +52,54 @@ Note: The facility configuration file is the authoritative source for the curren
 |`searchTerms`|String|Comma-separated list of terms OpenSearch can use to link text searches to this data item|
 |`adminNotes`|String|Administrative notes to describe the data, will never be surfaced to the public|
 
+# Examples
+
+## Bedwell Lake Campground
+
+```json
+{
+  "pk": "facility::bcparks_1",
+  "sk": "campground::1",
+  "schema": "facility",
+  "globalId": "2342fg4-r4rr-asf4-ytrt-rt345ertae543t",
+  "collectionId": "bcparks_1",
+  "facilityType": "campground",
+  "facilitySubType": "",
+  "facilityId": 1,
+  "identifier": 1, 
+  "displayName": "Bedwell Lake Campground",
+  "description": "Main Bedwell Lake campground on the edge of pristine Bedwell Lake. There are ### tentpads at this campground".
+  "envelope": {
+    "type": "envelope",
+    "coordinates": [
+      [-125.61, 49.51],
+      [-125.60, 49.50]
+    ] 
+  },
+  "boundaryUrl": "s3://...",
+  "location": {
+    "type": "point",
+    "coordinates": [
+      -125.592,
+      49.490
+    ]
+  },
+  "path": {}, 
+  "minMapZoom": 9,
+  "maxMapZoom": 19,
+  "imageUrls": [
+    "https://...",
+    "https://..."
+  ],
+  "timezone": "America/Vancouver",
+  "isVisible": true,
+  "creationDate": "2026-01-06T15:30:00.000Z",
+  "lastUpdated": "2026-01-06T15:30:00.000Z",
+  "version": 1,
+  "searchTerms": "bedwell lake, baby bedwell lake, strathcona park...",
+  "adminNotes": ""
+}
+```
 
 
 
