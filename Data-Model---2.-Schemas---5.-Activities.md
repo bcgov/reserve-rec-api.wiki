@@ -17,13 +17,14 @@ Examples of activity types include:
 
 Activities are not tied to any legacy BC Parks concept; they are a distinct datatype within this model.
 
-## Relationship to Facilities
+## Relationship to Facilities and Geozones
 
-Activities and facilities form a many‑to‑many relationship. A single facility may support several activities, and an activity may span multiple facilities. However, every activity must be associated with at least one facility, since an activity represents an experience that must occur at a physical location.
+Activities, facilities and geozones form many‑to‑many relationship. A single facility or geozone may support several activities, and an activity may span multiple facilities and/or geozones. However, every activity must be associated with at least one facility or geozone, since an activity represents an experience that must occur at a physical location.
 
-Activities and facilities exist at roughly the same level of the data hierarchy, but they represent different user search paths:
-- Facilities answer: “Where do you want to go?”
-- Activities answer: “What do you want to do?”
+Activities, facilities and geozones exist at roughly the same level of the data hierarchy, but they represent different user search path
+- Geozones answer: "Where do you want to go (roughly)?"
+- Facilities answer: “Where do you want to go? (exactly)”
+- Activities answer: “What do you want to do? (by looking at ActivityType)”
 
 Users may approach their searches by using either structure:
 ### Location‑first example
@@ -31,8 +32,13 @@ Users may approach their searches by using either structure:
 → The facility shows the user which activities are available there (day‑use parking, boat launching).
 ### Experience‑first example
 “I want to go backcountry camping (in Cape Scott or some other refined geospatial region such as the extents of a map on screen)”
-→ The activity shows the user which facilities support backcountry camping.
-Activities and facilities form a many‑to‑many relationship, but every activity must be associated with at least one facility.
+→ The activity shows the user which Cape Scott facilities/geozones support backcountry camping.
+
+ActivityTypes (activity property) assist in an even broader search type - they group together similar experiences that transcend locations. A user could ask a broader experience-first question:
+
+### Broad experience-first example
+"I want to go backcountry camping (anywhere)"
+→ The system could pull a list of activities filtered by activityType = backcountry camping, but this list could be large so query limits should be in effect.
 
 ## Role in the Booking Flow
 Activities are the primary entry point into the booking system. Once a user selects an activity, the system can guide them to:
