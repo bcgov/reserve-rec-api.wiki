@@ -121,28 +121,6 @@ Schemas that support the Discovery Phase are
 
 These schemas form a loosely hierarchical, many‑to‑many network that supports non‑linear exploration. They allow users to browse the system at a high level—by place or by activityType—before narrowing down to specific offerings. Together, they cover the **spatial** and **intent** context of the model.
 
-### Public User Questions Answered in the Discovery Phase
-
-- **"I know where I want to go**, but I dont know what's available or when" 
-   - Navigate to a geozone or facility and see the activities associated with the location.
-- **"I know what I want to do, and I have a vague idea of where I want to go**, but I don't know exactly where it's available or when"
-   - Search by activity -> shows activityType and the geozones and facilities where it is offered.
-
-### What the Discovery Phase has difficulty answering
-
-- **"I know what I want to do**, but I don't know when it's available, and I don't care where"
-   - Without any spatial narrowing, a broad activityType (e.g., “backcountry camping”) may return hundreds of results across the province. Many of these results will not be meaningful to the user, who likely has implicit geographic constraints (travel distance, region, familiarity).
-
-This query is still technically supportable, but the system should encourage users to provide at least a general sense of place to avoid overwhelming or irrelevant results.
-
-### What the Discovery Phase *cannot* yet answer
-
-None of the Discovery Phase schemas include **temporal** context. This makes the question:
-
-- **"I know when I want to go**, but I don't know where or what I want to do"
-
-...difficult to answer at this stage. Supporting this journey would require live availability indexing across the entire system - something only possible once the operational data model is fully stable. This makes it a strong candidate for future enhancement rather than a core Discovery Phase feature.
-
 ### Ideal Discovery Flow
 
 The data model is optimized to resolve user intent in the following order:
@@ -153,6 +131,71 @@ This order was chosen because:
 - Users often begin with a place in mind, even if vague.
 - Activities (intent) become meaningful only once anchored to a location.
 - Temporal context (availability, pricing, policies) can only be resolved once the offering is known
+
+### How the Data Model Currently Supports Discovery
+
+With the help of [OpenSearch](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---1.-Overview---1.-Data-Storage,-Access,-and-Authority#opensearch-partitioning), the system currently supports full text searching. By using the `searchTerms` property on geozones, facilities, and activities, searching for a shared term among several datatypes will return them in a query. 
+
+Example: If a user enters 'Bedwell', they should be returned a list of geozones, facilities and activities that relate to the Bedwell Lake Area in Strathcona Park
+
+### How a Future Data Model State Might Bolster Discovery
+
+#### Relationship Schemas
+
+Geozones, facilities, and activities form a graph‑shaped network of two-way-linked, many‑to‑many relationships. Because DynamoDB does not support joins, and foreign keys become complicated to manage as the system scales, these relationships should be represented explicitly as relationship items.
+
+A relationship item stores a single edge in the graph.
+The `pk`/`sk` pair provides the forward lookup, and a GSI provides the reverse lookup, enabling efficient two‑way navigation between domain objects.
+This pattern is the standard NoSQL approach for modeling many‑to‑many relationships.
+
+
+Example: The Bedwell Lakes Backcountry Camping Activity is two-way-linked to the Bedwell Lakes Trail Area Geozone. A potential relationship data item that conveys this link might look like the following JSON example:
+```json
+{
+  "pk": "rel::activity::bcparks_1::backcountryCamp::1"           // Forward query pk = the compound primary key of the first item, separated by '::'
+  "sk": "geozone::bcparks_1::2"                                  // Forward query sk = the compound primary key of the second item, separated by '::'
+  "schema": "relationship",                                      
+  "schema1": "activity",                                         // The schema of the first item
+  "schema2": "geozone",                                          // The schema of the second item
+  "pk1": "activity::bcparks_1",                                  // The pk of the first item (optional)
+  "pk2": "geozone::bcparks_1",                                   // The pk of the second item (optional)
+  "sk1": "backcountryCamp::1",                                   // The sk of the first item (optional)
+  "sk2": "2",                                                    // The sk of the second item (optional)
+  "gsipk": "rel::geozone::bcparks_1::2",                         // Reverse query pk = the compound primary key of the second item, separated by '::' (GSI partition key)
+  "gsisk": "activity::bcparks_1::backcountryCamp::1"             // Reverse query sk = the compound primary key of the first item, separated by '::' (GSI sort key)
+}
+```
+
+This relationship schema provides a separation of duties, and keeps geozones, facilities, and activities truly within their respective spatial and intent contexts. A separate DynamoDB would be necessary to hold these relationship items. 
+
+Questions that this future state can help answer:
+
+- **"I know where I want to go**, but I dont know what's available or when" 
+   - Navigate to a geozone or facility and see the activities associated with the location.
+- **"I know what I want to do, and I have a vague idea of where I want to go**, but I don't know exactly where it's available or when"
+   - Search by activity -> shows activityType and the geozones and facilities where it is offered.
+
+#### Search by ActivityType
+
+Activities include both an activityType (the generalized experience) and a location‑scoped identity that distinguishes where that experience occurs. For example, Backcountry Camping at Bedwell Lake and Backcountry Camping at Elk River share the same activityType but represent different activities.
+Some visitors may begin their journey with a clear sense of what they want to do, but little or no preference for where it happens. Searching by activityType supports this intent, but because there are only a small number of activityTypes, a query at this level can return a very large set of results.
+
+Questions this future state can help answer:
+
+- **"I know what I want to do**, but I don't know when it's available, and I don't care where"
+   - Without any spatial narrowing, a broad activityType (e.g., “backcountry camping”) may return hundreds of results across the province. Many of these results will not be meaningful to the user, who likely has implicit geographic constraints (travel distance, region, familiarity).
+
+This query is still technically supportable, but the system should encourage users to provide at least a general sense of place to avoid overwhelming or irrelevant results.
+
+#### Date-First Querying
+
+None of the Discovery Phase schemas include **temporal** context. This makes the question:
+
+- **"I know when I want to go**, but I don't know where or what I want to do"
+
+...difficult to answer at this stage. Supporting this journey would require live availability indexing across the entire system - something only possible once the operational data model is fully stable. This makes it a strong candidate for future enhancement rather than a core Discovery Phase feature.
+
+### Administration in the Discovery Phase
 
 Administrative users may be responsible for crafting entities that support the Discovery Phase, such as managing activities, facilities, and geozones to support current BC Parks experiences and offerings.
 
