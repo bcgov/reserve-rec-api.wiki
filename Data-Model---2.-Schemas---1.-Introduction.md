@@ -8,6 +8,9 @@ Reference data consists of **long‑lived, persistent, and mostly static** infor
 ## Transactional Data
 Transactional data consists of **short‑lived, dynamic, and frequently updated** information. It represents user actions or system events that change often. Transactional data is **write‑optimized** and stored in a DynamoDB table configured for high‑write throughput and rapid mutation.
 
+## Relational Data (Future State)
+[Relational Data](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts#relationship-schemas) represents the connections between reference data items rather than the items themselves. These schemas capture two‑way, many‑to‑many relationships. Relational Data is intentionally lightweight and connection‑oriented. Each item expresses a single relationship and contains only the minimal information required to support efficient lookup in both directions. Its access patterns should be balanced: optimized enough to support fast traversal of the graph, but simple enough to remain flexible as the domain evolves.
+
 # Collections and Collection IDs
 
 Historically, the reservation system used parks (protected areas) as the highest level of data categorization. Parks are uniquely identified by their ORCS number — a legally defined identifier managed by an external authority.
