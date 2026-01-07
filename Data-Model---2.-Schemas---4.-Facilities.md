@@ -38,9 +38,11 @@ Note: The facility configuration file is the authoritative source for the curren
 | `displayName`              | String              | Human‑readable name of the item. |
 | `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
 | `envelope`          | OSGeo   | Bounding box containing 2D spatial geometry, if it exists.  |
+| `boundary`|OSGeo|Spatial footprint geometry, if it exists and small enough to be stored in DynamoDB.|
 | `boundaryUrl`       | String  | Spatial footprint geometry, if it exists. Stored in S3 with a reference URL. |
 |`location`|OSGeo|Geospatial point serving as the location of the facility, used for search relevance, sorting, clustering, and map pin placement|
-|`path`|OSGeo| Spatial polyline geometry, if it exists. Usually will refer to a trail or road. May need to be stored as an S3 URL in the future|
+|`path`|OSGeo| Spatial polyline geometry, if it exists and small enough to be stored in DynamoDB. Usually will refer to a trail or road. |
+|`pathUrl`|String| Spatial polyline geometry, if it exists. Stored in S3 with a reference URL.|
 |`minMapZoom`|Number|The smallest zoom level (furthest zoomed out) at which the object will render on a map if it is not in focus|
 |`maxMapZoom`|Number|The largest zoom level (furthest zoomed in) at which the object will render on a map if it is not in focus|
 |`imageUrls`|[String]|Array of urls of images of this data item|
