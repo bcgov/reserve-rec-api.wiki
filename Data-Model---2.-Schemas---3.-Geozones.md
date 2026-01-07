@@ -68,6 +68,7 @@ Note: The geozone configuration file is the authoritative source for the current
 | `displayName`              | String              | Human‑readable name of the geozone. |
 | `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the geozone. |
 | `envelope`          | OSGeo   | Bounding box containing authoritative spatial geometry.  |
+| `boundary`|OSGeo|Authoritative spatial geometry, if it fits in DynamoDB.|
 | `boundaryUrl`       | String  | Authoritative spatial geometry. Stored in S3 with a reference URL. |
 |`location`|OSGeo|Geospatial point serving as a simplified point used for search relevance, sorting, clustering, and map pin placement|
 |`minMapZoom`|Number|The smallest zoom level (furthest zoomed out) at which the object will render on a map if it is not in focus|
