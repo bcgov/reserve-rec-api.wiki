@@ -101,6 +101,7 @@ Note: The facility configuration file is the authoritative source for the curren
 }
 ```
 Location of above data item:
+
 <img width="598" height="408" alt="image" src="https://github.com/user-attachments/assets/bee8f7c7-a2a0-4a41-a016-d256b3cf4ebc" />
 
 ## Juan de Fuca Trail
