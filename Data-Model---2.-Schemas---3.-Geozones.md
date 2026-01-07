@@ -106,7 +106,13 @@ This geozone might be used to encompass the limits of the Bedwell Trail Area, sh
       [-125.522, 49.482]
     ]
   },
-  "boundaryUrl": "s3://...",
+  "boundary": {
+    "type": "polygon",
+    "coordinates": [
+      [...],
+    ]
+  },
+  "boundaryUrl": "",
   "location": {
     "type": "point",
     "coordinates": [-125.589, 49.498]
@@ -154,6 +160,7 @@ This example geozone shows how a park may be represented as a special kind of ge
       [-125.000, 49.000]
     ]
   },
+  "boundary": {},
   "boundaryUrl": "s3://...",
   "location": {
     "type": "point",
