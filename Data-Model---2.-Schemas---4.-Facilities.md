@@ -61,7 +61,7 @@ Note: The facility configuration file is the authoritative source for the curren
   "pk": "facility::bcparks_1",
   "sk": "campground::1",
   "schema": "facility",
-  "globalId": "2342fg4-r4rr-asf4-ytrt-rt345ertae543t",
+  "globalId": "23ertrg4-t54e-tyhr-ghnj-rer4323e543t",
   "collectionId": "bcparks_1",
   "facilityType": "campground",
   "facilitySubType": "",
@@ -97,6 +97,61 @@ Note: The facility configuration file is the authoritative source for the curren
   "lastUpdated": "2026-01-06T15:30:00.000Z",
   "version": 1,
   "searchTerms": "bedwell lake, baby bedwell lake, strathcona park...",
+  "adminNotes": ""
+}
+```
+Location of above data item:
+<img width="598" height="408" alt="image" src="https://github.com/user-attachments/assets/bee8f7c7-a2a0-4a41-a016-d256b3cf4ebc" />
+
+## Juan de Fuca Trail
+```json
+{
+  "pk": "facility::bcparks_9398",
+  "sk": "trailSegment::1",
+  "schema": "facility",
+  "globalId": "2342fg4-r4rr-asf4-ytrt-rt345ertae543t",
+  "collectionId": "bcparks_1",
+  "facilityType": "trailSegment",
+  "facilitySubType": "",
+  "facilityId": 1,
+  "identifier": 1, 
+  "displayName": "Juan de Fuca Trail",
+  "description": "Coastal Trail on southwest Vancouver Island spanning from China Beach to Botanical Beach".
+  "envelope": {
+    "type": "envelope",
+    "coordinates": [
+      [-125.61, 49.51],
+      [-125.60, 49.50]
+    ] 
+  },
+  "boundaryUrl": "s3://...",
+  "location": {
+    "type": "point",
+    "coordinates": [
+      -124.093,
+      48.438
+    ]
+  },
+  "path": {
+    "type": "polyline",
+    "coordinates": [
+      [-124.093, 48.438],
+      [-124.092, 48.437],
+      [],
+    ]
+  }, 
+  "minMapZoom": 5,
+  "maxMapZoom": 20,
+  "imageUrls": [
+    "https://...",
+    "https://..."
+  ],
+  "timezone": "America/Vancouver",
+  "isVisible": true,
+  "creationDate": "2026-01-06T15:30:00.000Z",
+  "lastUpdated": "2026-01-06T15:30:00.000Z",
+  "version": 1,
+  "searchTerms": "juan de fuca, china beach, chin beach, bear beach, sombrio beach, botanical beach, payzant...",
   "adminNotes": ""
 }
 ```
