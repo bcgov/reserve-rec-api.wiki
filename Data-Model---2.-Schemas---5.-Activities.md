@@ -61,7 +61,7 @@ Looking up this activity at different times of year does not affect what a visit
 
 ## Spatial Relationships
 
-Activities are partially defined by a relationship to spatial entities (geozones and/or facilities), but do not contain spatial data themselves. This relationship forms part of the bidirectional many-to-many graph outlined in the user's [Discovery Phase](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts#discovery-phase)
+Activities are partially defined by a relationship to spatial entities (geozones and/or facilities), but do not contain spatial data themselves. This relationship forms part of the bidirectional many-to-many graph outlined in the user's [Discovery Phase](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---2.-Contexts#discovery-phase).
 
 # Properties
 Note: The activity configuration file is the authoritative source for the current schema.
@@ -88,3 +88,33 @@ Note: The activity configuration file is the authoritative source for the curren
 |`searchTerms`|String|Comma-separated list of terms OpenSearch can use to link text searches to this data item|
 |`adminNotes`|String|Administrative notes to describe the data, will never be surfaced to the public|
 
+# Examples
+
+## Bedwell Lake Backcountry Camping
+```json
+{
+  "pk": "activity::bcparks_1",
+  "sk": "backcountryCamp::1",
+  "schema": "activity",
+  "globalId": "a9fds8hya-234d-t543-qw4r-gsodgnsdo",
+  "collectionId": "bcparks_1",
+  "activityId": 1,
+  "identifier": 1,
+  "activityType": "backcountryCamp",
+  "activitySubType": "",
+  "displayName": "Bedwell Lakes Backcountry Camping",
+  "description": ""The Bedwell Lake Trail in Strathcona Park offers a stunning, challenging hike through forest to a subalpine plateau with multiple lakes, featuring bridges, stairs, and rooty sections with incredible views of Mount Tom Taylor, making it great for day hikes or backpacking, with an optional, harder extension to Cream Lake. The trail is well-maintained but demanding, requiring good fitness, sturdy footwear, and potentially a high-clearance vehicle for the rough access road. Designated backcountry sites with outhouses and bear caches at Baby Bedwell Lake and Bedwell Lake; wilderness camping near Cream Lake."
+  "imageUrls": [
+    "https://...",
+    "https://..."
+  ],
+  "isVisible": true,
+  "creationDate": "2026-01-07T15:30:00.000Z",
+  "lastUpdated": "2026-01-07T15:30:00.000Z",
+  "version": 1,
+  "searchTerms": "bedwell lake, baby bedwell lake, strathcona park...",
+  "adminNotes": ""
+}
+```
+
+This activity would relate to a Bedwell Lakes Area geozone, the Bedwell and Baby Bedwell Lakes Campgrounds, and other spatial entities that support the Bedwell Lakes Backcountry Camping experience. 
