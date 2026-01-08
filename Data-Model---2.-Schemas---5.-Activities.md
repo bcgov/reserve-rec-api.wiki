@@ -102,7 +102,7 @@ Note: The activity configuration file is the authoritative source for the curren
   "identifier": 1,
   "activityType": "backcountryCamp",
   "activitySubType": "",
-  "displayName": "Bedwell Lakes Backcountry Camping",
+  "displayName": "Bedwell Lakes Trail",
   "description": "The Bedwell Lake Trail in Strathcona Park offers a stunning, challenging hike through forest to a subalpine plateau with multiple lakes, featuring bridges, stairs, and rooty sections with incredible views of Mount Tom Taylor, making it great for day hikes or backpacking, with an optional, harder extension to Cream Lake. The trail is well-maintained but demanding, requiring good fitness, sturdy footwear, and potentially a high-clearance vehicle for the rough access road. Designated backcountry sites with outhouses and bear caches at Baby Bedwell Lake and Bedwell Lake; wilderness camping near Cream Lake.",
   "imageUrls": [
     "https://...",
