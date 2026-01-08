@@ -1,12 +1,12 @@
 # Activities
 
-An activity represents a specific type of experience offered by BC Parks. Activities describe what a visitor can do at one or more physical locations (facilities). They form the core of the experience context in this data model.
+An activity represents a specific type of experience offered by BC Parks. Activities describe what a visitor can do and where. They form the core of the experience context in this data model.
 
 Activities are defined by
 - the type of experience (e.g., day‑use, camping, backcountry, boating), and
 - the set of facilities where that experience is offered
 
-If more than one activity of the same type is offered at the same set of facilities, they are disambiguated using an atomically incrementing identifier (e.g., 1, 2, 3).
+If more than one activity of the same type is offered within the same collection, they are disambiguated using an atomically incrementing identifier (e.g., 1, 2, 3).
 
 Examples of activity types include:
 - Camping (frontcountry, backcountry, group)
