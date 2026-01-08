@@ -75,3 +75,27 @@ This separation keeps the model scalable, maintainable, and intuitive for both u
 # Properties
 
 See config.
+
+## Products
+
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+| `pk`                | String        | Partition key for the item. Always begins with `product::<collectionId>::<activityType>::<activityId>`. Groups all products within activity. |
+| `sk`                | String              | Sort key uniquely identifying the item within the partition. Typically just '<productId>::base' |
+|`schema`|String|Item datatype/schema. Will always be 'product' for products|
+| `globalId`          | String| UUID used for GSIs and cross‑collection lookups. |
+| `collectionId`      | String              | Identifier linking the facility to its operational collection (e.g., `bcparks_1`). |
+| `productId`|Number| Identifier uniquely distinguishing this particular product from other products associated with the parent activity|
+| `identifier`|Number| See `productId`|
+| `activityId`|Number| Identifier uniquely distinguishing this particular product from other products associated with the parent activity|
+| `activityType`|String|The type of activity the item represents. See Activity -> Properties -> `activityType`|
+| `activitySubType`|String|If needed, a further categorization of the `activityType`. Activity -> Properties -> `activitySubType`| 
+| `displayName`              | String              | Human‑readable name of the item. |
+| `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
+| `rangeStart`|Date|First date in the range of dates this product enables.|
+|`rangeEnd`|Date|Last date in the range of dates this product enables.|
+|`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable| 
+|`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
+| `creationDate`|DateTime|Timestamp of when the item was first created|
+| `lastUpdated`|DateTime|Timestamp of when the item was last updated|
+|`version`|Number|Data revision number|
