@@ -92,8 +92,8 @@ See config.
 | `activitySubType`|String|If needed, a further categorization of the `activityType`. Activity -> Properties -> `activitySubType`| 
 | `displayName`              | String              | Human‑readable name of the item. |
 | `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
-| `rangeStart`|Date|First date in the range of dates this product enables.|
-|`rangeEnd`|Date|Last date in the range of dates this product enables.|
+| `rangeStart`|Date|First date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context after this date'.|
+|`rangeEnd`|Date|Last date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context before this date'.|
 |`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable| 
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
