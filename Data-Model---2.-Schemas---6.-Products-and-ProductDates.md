@@ -95,7 +95,11 @@ See config.
 | `rangeStart`|Date|First date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context after this date'.|
 |`rangeEnd`|Date|Last date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context before this date'.|
 |`timezone`|String|IANA timezone string that the product follows (may not be the same as the spatial data to which it applies!)|
-|`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable| 
+|`minStay`|TemporalDuration|The minimum length of time the user must reserve|
+|`maxStay`|TemporalDuration|The maximum length of time the user can reserve|
+|`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable|
+|`isChangeable`|Boolean|Indicates generally whether reservations are changeable|
+|`isCancelable`|Boolean|Indicates generally whether reservations are changeable| 
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
 | `lastUpdated`|DateTime|Timestamp of when the item was last updated|
@@ -115,9 +119,14 @@ See config.
 | `activityType`|String|The type of activity the item represents. See Activity -> Properties -> `activityType`|
 | `activitySubType`|String|If needed, a further categorization of the `activityType`. Activity -> Properties -> `activitySubType`| 
 |`date`|Date|The calendar date to which this productDate applies|
-|`temporalRules`|(TemporalRules)[#temporalrules]|A list of resolved timestamps capturing when certain behaviours take effect|
-|`rangeEnd`|Date|Last date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context before this date'.|
+|`minStay`|TemporalDuration|The minimum length of time the user must reserve if the reservation includes this productDate|
+|`maxStay`|TemporalDuration|The maximum length of time the user can reserve if the reservation includes this productDate|
+|`temporalRules`| [TemporalRules](#temporalrules) |A list of resolved timestamps capturing when certain behaviours take effect|
+|`financialRules`| [FinancialRules](#financialrules) |A list of financial behaviours that apply to the productDate|
+|`partyRules`| [PartyRules](#partyrules) |A list of party behaviours that apply to the productDate|
 |`isReservable`|Boolean|Indicates whether the productDate is currently reservable. If false, the productDate is visible but not reservable| 
+|`isChangeable`|Boolean|Indicates whether reservations for inventory related to the productDate are changeable|
+|`isCancelable`|Boolean|Indicates whether reservations for inventory related to the productDate are changeable|
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 |`timezone`|String|IANA timezone string that the productDate follows (may not be the same as the spatial data to which it applies!)|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
@@ -137,3 +146,8 @@ See config.
 |`checkInAfter`|DateTime|The earliest possible datetime the user can arrive for the experience|
 |`checkOutBefore`|DateTime|The latest possible datetime before which the user must depart from the experience|
 |`noShowAfter`|DateTime|The earliest possible datetime that a user will be considered a 'no-show' if they have not checked in for their experience|
+
+## PartyRules
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`
