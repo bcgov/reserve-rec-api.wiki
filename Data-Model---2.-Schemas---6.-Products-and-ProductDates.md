@@ -94,8 +94,46 @@ See config.
 | `description`       | String              | Optional descriptive text explaining the purpose or operational meaning of the item. |
 | `rangeStart`|Date|First date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context after this date'.|
 |`rangeEnd`|Date|Last date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context before this date'.|
+|`timezone`|String|IANA timezone string that the product follows (may not be the same as the spatial data to which it applies!)|
 |`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable| 
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
 | `lastUpdated`|DateTime|Timestamp of when the item was last updated|
 |`version`|Number|Data revision number|
+
+## ProductDates
+
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+| `pk`                | String        | Partition key for the item. Always begins with `product::<collectionId>::<activityType>::<activityId>`. Groups all products within activity. Note that this is the same `pk` as products.|
+| `sk`                | String              | Sort key uniquely identifying the item within the partition. Typically just '<productId>::<date>' |
+|`schema`|String|Item datatype/schema. Will always be 'productDate' for productDates|
+| `globalId`          | String| UUID used for GSIs and cross‑collection lookups. |
+| `collectionId`      | String              | Identifier linking the facility to its operational collection (e.g., `bcparks_1`). |
+| `productId`|Number| Identifier uniquely distinguishing this particular product from other products associated with the parent activity|
+| `activityId`|Number| Identifier uniquely distinguishing this particular product from other products associated with the parent activity|
+| `activityType`|String|The type of activity the item represents. See Activity -> Properties -> `activityType`|
+| `activitySubType`|String|If needed, a further categorization of the `activityType`. Activity -> Properties -> `activitySubType`| 
+|`date`|Date|The calendar date to which this productDate applies|
+|`temporalRules`|(TemporalRules)[#temporalrules]|A list of resolved timestamps capturing when certain behaviours take effect|
+|`rangeEnd`|Date|Last date in the range of dates this product enables. Can be useful in queries: 'Show me only products that have context before this date'.|
+|`isReservable`|Boolean|Indicates whether the productDate is currently reservable. If false, the productDate is visible but not reservable| 
+|`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
+|`timezone`|String|IANA timezone string that the productDate follows (may not be the same as the spatial data to which it applies!)|
+| `creationDate`|DateTime|Timestamp of when the item was first created|
+| `lastUpdated`|DateTime|Timestamp of when the item was last updated|
+|`version`|Number|Data revision number|
+
+## TemporalRules
+
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`visibleAfter`|DateTime|The earliest possible datetime after which the item is queryable|
+|`visibleUntil`|DateTime|The latest possible datetime before which the item is queryable|
+|`reservableAfter`|DateTime|The earliest possible datetime after which the item is reservable|
+|`reservableUntil`|DateTime|The latest possible datetime before which the item is reservable|
+|`changeableUntil`|DateTime|The latest possible datetime before which the item is changeable|
+|`cancelableUntil`|DateTime|The latest possible datetime before which the item is cancelable|
+|`checkInAfter`|DateTime|The earliest possible datetime the user can arrive for the experience|
+|`checkOutBefore`|DateTime|The latest possible datetime before which the user must depart from the experience|
+|`noShowAfter`|DateTime|The earliest possible datetime that a user will be considered a 'no-show' if they have not checked in for their experience|
