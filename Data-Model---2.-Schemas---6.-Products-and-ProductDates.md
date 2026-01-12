@@ -97,6 +97,7 @@ See config.
 |`timezone`|String|IANA timezone string that the product follows (may not be the same as the spatial data to which it applies!)|
 |`minStay`|TemporalDuration|The minimum length of time the user must reserve|
 |`maxStay`|TemporalDuration|The maximum length of time the user can reserve|
+|`baseCapacity`|Number|Base number of inventory items per day|
 |`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable|
 |`isChangeable`|Boolean|Indicates generally whether reservations are changeable|
 |`isCancelable`|Boolean|Indicates generally whether reservations are changeable| 
@@ -119,6 +120,8 @@ See config.
 | `activityType`|String|The type of activity the item represents. See Activity -> Properties -> `activityType`|
 | `activitySubType`|String|If needed, a further categorization of the `activityType`. Activity -> Properties -> `activitySubType`| 
 |`date`|Date|The calendar date to which this productDate applies|
+|`capacity`|Number|Number of total inventory items for this productDate|
+|`availability`|Number|Number of related inventory items still available for this productDate (not held/cla|
 |`minStay`|TemporalDuration|The minimum length of time the user must reserve if the reservation includes this productDate|
 |`maxStay`|TemporalDuration|The maximum length of time the user can reserve if the reservation includes this productDate|
 |`temporalRules`| [TemporalRules](#temporalrules) |A list of resolved timestamps capturing when certain behaviours take effect|
