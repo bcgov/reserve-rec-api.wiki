@@ -97,7 +97,7 @@ See config.
 |`timezone`|String|IANA timezone string that the product follows (may not be the same as the spatial data to which it applies!)|
 |`minStay`|TemporalDuration|The minimum length of time the user must reserve|
 |`maxStay`|TemporalDuration|The maximum length of time the user can reserve|
-|`baseCapacity`|Number|Base number of inventory items per day|
+|`assets`|[AssetList](#assetlist)|List linking the assets governed by this product date and the base capacity per day|
 |`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable|
 |`isChangeable`|Boolean|Indicates generally whether reservations are changeable|
 |`isCancelable`|Boolean|Indicates generally whether reservations are changeable| 
@@ -135,6 +135,30 @@ See config.
 | `creationDate`|DateTime|Timestamp of when the item was first created|
 | `lastUpdated`|DateTime|Timestamp of when the item was last updated|
 |`version`|Number|Data revision number|
+
+# AssetList
+
+An array of assets and their default quantity per day.
+
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`asset`|PrimaryKey|A link to the asset in question|
+|`defaultCapacity`|Number|The number of this kind of asset to make available per day by default|
+
+Example 1: Trail Passes - 200 trail passes are offered per day for the same trail
+
+```json
+"assetList": [
+  {
+    "asset": {
+      "pk": "asset::bcparks_363::trailPass",
+      "sk": "1",
+    },
+    "defaultCapacity": 200
+  }
+]
+```
+
 
 ## TemporalRules
 
