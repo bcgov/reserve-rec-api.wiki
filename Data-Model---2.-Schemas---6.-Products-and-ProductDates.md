@@ -136,7 +136,7 @@ See config.
 | `lastUpdated`|DateTime|Timestamp of when the item was last updated|
 |`version`|Number|Data revision number|
 
-# AssetList
+## AssetList
 
 An array of assets and their default quantity per day.
 
@@ -151,11 +151,38 @@ Example 1: Trail Passes - 200 trail passes are offered per day for the same trai
 "assetList": [
   {
     "asset": {
-      "pk": "asset::bcparks_363::trailPass",
-      "sk": "1",
+      "pk": "asset::bcparks_1",
+      "sk": "trailPass::1",
     },
     "defaultCapacity": 200
   }
+]
+```
+
+Example 2: A campground with 3 individual campsites
+```json
+"assetList": [
+  {
+    "asset": {
+      "pk": "asset::bcparks_1",
+      "sk": "campsite::1",
+    },
+    "defaultCapacity": 1
+  },
+  {
+    "asset": {
+      "pk": "asset::bcparks_1",
+      "sk": "campsite::2",
+    },
+    "defaultCapacity": 1
+  },
+  {
+    "asset": {
+      "pk": "asset::bcparks_1",
+      "sk": "campsite::3",
+    },
+    "defaultCapacity": 1
+  },
 ]
 ```
 
