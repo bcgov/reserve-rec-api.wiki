@@ -56,6 +56,9 @@ For fixed inventory:
 
 This matches user expectations: campers do not want to switch campsites mid-stay.
 
+<img width="821" height="1019" alt="fixed_inventory" src="https://github.com/user-attachments/assets/c014ec03-f8ff-44f2-abf5-088a0dcf4d66" />
+
+
 ### Flex inventory
 
 Flex inventory refers to inventory that is not tied to a specific asset. The system only needs to ensure that *any asset* (capacity) exists on each date of the user's stay.
@@ -65,7 +68,10 @@ Flex inventory refers to inventory that is not tied to a specific asset. The sys
 * users claim capacity units, not specific assets.
 * if a user wants to visit for three days, the system only needs to check that capacity exists on each day.
 
-A unit of capacity still counts as an [asset](#asset), but a flexible, non-physical asset that is governed by less-stringent allocation rules than fixed assets.
+A unit of capacity still counts as an [asset](#asset), but a flexible, non-physical asset that is governed by less-stringent allocation rules than fixed assets. A single asset item capturing a unit of capacity may be stored in the database and used as a template from which to generate inventory. 
+
+<img width="721" height="791" alt="flex_inventory" src="https://github.com/user-attachments/assets/92b953ea-4697-48e0-bec3-0c5918a14436" />
+
 
 #### Backcountry Reservations Example
 A counterintuitive, but important case:
@@ -75,6 +81,8 @@ A counterintuitive, but important case:
 * Users can stay multiple nights without being assigned to the same tentpad each night YET will not have to switch tentpads mid stay. 
 
 If the system manages capacity the same way trail capacity is managed, then the system only needs to check that capacity exists on each date of stay. If a camper makes a reservation for three nights and the system determines there is capacity on all dates, the camper can pick ANY empty tentpad on their date of arrival and will not have to move for the duration of their stay. 
+
+<img width="821" height="754" alt="backcountry_reservation_case" src="https://github.com/user-attachments/assets/3a44edd2-709a-4bc6-b740-504983d9d2f5" />
 
 ## Seeding Inventory
 
