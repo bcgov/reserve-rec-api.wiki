@@ -132,6 +132,7 @@ An asset
 * always exists
 * does not change based on time (daily, seasonally, annually, etc)
 * is NOT reservable on its own
+* belongs to a parent facility
 * becomes reservable only when paired with a product that makes it available on specific dates.
 
 Assets are the foundation for *fixed inventory* (physical assets like specific tentpads) and the conceptual anchor for *flex inventory* (conceptual assets like trail capacity).
