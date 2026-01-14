@@ -186,7 +186,7 @@ The Product is what “activates” the asset for a specific season.
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 | `pk`                | String        | Partition key for the item. Always begins with `asset::<collectionId>::<facilityType>::<facilityId>`. Groups all assets that belong to a facility. |
-| `sk`                | String              | Sort key uniquely identifying the item within the partition. Typically just '<assetType>::<assetId>' |
+| `sk`                | String              | Sort key uniquely identifying the item within the partition. Typically just `<assetType>::<assetId>` |
 |`schema`|String|Item datatype/schema. Will always be 'product' for products|
 | `globalId`          | String| UUID used for GSIs and cross‑collection lookups. |
 | `collectionId`      | String              | Identifier linking the asset to its operational collection (e.g., `bcparks_1`). |
