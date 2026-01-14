@@ -213,6 +213,8 @@ The Product is what “activates” the asset for a specific season.
 
 Assets may have many properties unique to their `assetType`. Some examples follow for a campsite `assetType`:
 
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
 |`assetGroupIds`|[String]|Future consideration, if assets need further grouping mechanisms beyond what their parent facility and collection allow for|
 |`siteNumber`|Number|The number of the campsite in the campground|
 |`siteType`|String|Type of campsite, if differentiation is useful. Examples: "regular", "walk-in", "rv"...|
