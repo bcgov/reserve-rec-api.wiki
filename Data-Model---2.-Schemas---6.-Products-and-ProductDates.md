@@ -205,11 +205,19 @@ Example 2: A campground with 3 individual campsites
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 |`categories`|[PartyCategory]|List of party categories|
-|`globalRules`||
+|`globalRules`|CategoryRules|Rules that apply to all categories|
 
 ## PartyCategory
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
-|`categoryId`|String|Category identification, scoped to the product|
-|`label`|String|Human readible category label - will be used to label fields in front ends|
-|`rules`|[CategoryRules]|Rules that apply 
+|`categoryId`|String|Category identification, scoped to the product. eg: `adults`|
+|`label`|String|Human readible category label - will be used to label fields in front ends. eg 'Number of Adults'|
+|`rules`|[CategoryRules]|Rules that apply specifically to this category.|
+
+## CategoryRules
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`maxAge`|Number|Maximum age of party members in this category|
+|`minAge`|Number|Minimum age of party members in this category|
+|`maxNumber`|Number|Maximum allowable number of party members of this category|
+|`minNumber`|Number|Minimum allowable number of party members of this category|
