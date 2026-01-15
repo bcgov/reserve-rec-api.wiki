@@ -204,4 +204,12 @@ Example 2: A campground with 3 individual campsites
 ## PartyRules
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
-|`
+|`categories`|[PartyCategory]|List of party categories|
+|`globalRules`||
+
+## PartyCategory
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`categoryId`|String|Category identification, scoped to the product|
+|`label`|String|Human readible category label - will be used to label fields in front ends|
+|`rules`|[CategoryRules]|Rules that apply 
