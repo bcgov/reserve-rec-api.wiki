@@ -205,6 +205,7 @@ Example 2: A campground with 3 individual campsites
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 |`categories`|[PartyCategory]|List of party categories|
+|`validCompositions`|[PartyComposition]|Some offerings allow for specific combinations of categories. These combinations can be listed here.|
 |`globalRules`|CategoryRules|Rules that apply to all categories|
 
 ## PartyCategory
@@ -221,3 +222,27 @@ Example 2: A campground with 3 individual campsites
 |`minAge`|Number|Minimum age of party members in this category|
 |`maxNumber`|Number|Maximum allowable number of party members of this category|
 |`minNumber`|Number|Minimum allowable number of party members of this category|
+
+## PartyComposition
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`<categoryId>`|Number|Number of items belonging to categoryId.|
+
+Example of PartyComposition
+```json
+"allValidCompositions": [
+  {
+    "adult": 4,
+    "child": 0,
+  },
+  {
+    "adult": 3,
+    "child": 2,
+  },
+  {
+    "adult": 2,
+    "child": 3,
+  },
+]
+```
+
