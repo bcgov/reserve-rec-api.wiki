@@ -375,6 +375,21 @@ They are composed from:
 - Action Primitives — whether booking is allowed
 - Operational Times — check‑in, check‑out, no‑show timing
 
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`pk`|String|Partition key for the item. Always begins with `policy::<policyType>::<policyId>`. Groups all versions of the same policy.|
+|`sk`|String|Sort key uniquely identifying the item within the partition. For policies it is the `v<policyIdVersion>` or `latest`|
+|`schema`|String|Item datatype/schema. Will always be 'policy' for policies.|
+|`globalId`|String|UUID used for GSIs and cross‑collection lookups.|
+|`policyType`|String|[Type of policy](#policy-types)|
+|`policyId`|Number|Identifier uniquely distinguishing this particular policy from other policies of the same type|
+|`identifier`|Number|See `policyId`|
+|`policyIdVersion`|Number|Version of the policy this specific data item refers to|
+|`displayName`|String|Human‑readable name of the item.|
+|`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
+|`visibilityWindow`
+
+
 # Change Policies
 
 Change policies govern how reservations can be modified or cancelled.
