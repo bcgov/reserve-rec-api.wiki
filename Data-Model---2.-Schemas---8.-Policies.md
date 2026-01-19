@@ -77,36 +77,57 @@ Examples:
 
 Anchor rules ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
 
-Schema:
-```js
-TemporalAnchor: {
-   anchorName: TemporalAnchorEnum;   // ENUM of available temporal anchors
-   anchorOffset?: string;              // optional - time-of-day offset (00:00 is default)
-   fixedDate?: string;           // optional - calendar date if anchor = fixedDate
-}
-```
 Property|Type|Required|Description  
 -- | -- | -- | --
-anchorName| TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted  
-anchorOffset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted
-fixedDate | string |   | Calendar date to be used as anchor if `anchor` = "fixedDate"
+anchorRef| TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted | 
+anchorOffset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
+fixedDate | string |   | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
+derivedFromWindow| |DerivedAnchorCalc|If `anchorRef` = 'derived, the anchor is derived from a `TemporalWindow`, so the `TemporalWindow` reference and calculation are provided|
 
+```js
 TemporalAnchorEnum: {
    "arrivalDate",         // The date of visitor arrival
    "departureDate",       // The date of visitor departure
    "reservationDate",     // The date the reservation is made
    "fixedDate",           // An independent calendar date
    "rangeStart",          // Product's `rangeStart` value
-   "rangeEnd"             // Product's `rangeEnd` value
+   "rangeEnd",            // Product's `rangeEnd` value
+   "derived"              // Anchor is derived from another TemporalWindow
 }
-
-
+```
 Example: 
 ```json
 "temporalAnchor": {
-   "anchorName": "arrivalDate"
+   "anchorRef": "arrivalDate"
    "anchorOffset": {
       "hours": 7
+   }
+}
+```
+Some `anchorRef` values may need to be derived from calculated temporal windows - there may be a need to provide methods for determining an anchor that is calculated in reference to another anchor. 
+
+For example, some frontcountry camping offerings enforce a **Restricted Booking Window** where a rolling window is used to make inventory progressively available. The Restricted Booking Window is a duration (often 1 day) calculated in reference to the first day the reservation became available. Bookings made within the Restricted Booking Window cannot be changed or cancelled. 
+
+### DerivedAnchorCalc
+
+Property|Type|Description  
+-- | -- | -- | --
+windowRef| string |Reference of the temporal window to use in the anchor derivation calculation| 
+method| Dervived| DerivedAnchorCalcMethod  | Method to be used to calculate an anchor from a temporal window|
+
+```json
+"DerivedAnchorCalcMethod": [
+  "start",                     // Window open
+  "end"                        // Window close
+]
+```
+
+```json
+"restrictedBookingWindowStart": {
+   "anchorRef": "derived"
+   "derivedFromWindow": {
+      "windowRef": "reservationWindow",
+      "method": "start"
    }
 }
 ```
@@ -426,7 +447,7 @@ They are composed from:
   "visibilityWindow": {
      "open": {
         "anchor": {
-          "anchorName": "fixedDate",
+          "anchorRef": "fixedDate",
           "fixedDate": "2026-01-01"
           "anchorOffset": {
              "hour": 7
@@ -435,7 +456,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-          "anchorName": "fixedDate",
+          "anchorRef": "fixedDate",
           "fixedDate": "2026-12-31"
           "anchorOffset": {
              "hour": 23,
@@ -447,7 +468,7 @@ They are composed from:
   "reservationWindow": {
      "open": {
         "anchor": {
-          "anchorName": "arrivalDate"
+          "anchorRef": "arrivalDate"
         },
         "duration": {
            "months": 3,
@@ -459,7 +480,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-          "anchorName": "arrivalDate",
+          "anchorRef": "arrivalDate",
         },
         "duration": {
            "days": 2,
@@ -474,7 +495,7 @@ They are composed from:
   "checkInWindow": {
      "open": {
         "anchor": {
-          "anchorName": "arrivalDate"
+          "anchorRef": "arrivalDate"
           "anchorOffset": {
             "hour": 13
           }
@@ -482,7 +503,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-           "anchorName": "departureDate",
+           "anchorRef": "departureDate",
            "anchorOffset": {
              "hour": 11
            }
@@ -492,7 +513,7 @@ They are composed from:
   "noShowWindow": {
      "close": {
         "anchor": {
-           "anchorName": "arrivalDate",
+           "anchorRef": "arrivalDate",
         },
         "duration": {
           "days": 1
@@ -506,7 +527,7 @@ They are composed from:
   "restrictedBookingWindow": {
      "open": {
         "anchor": {
-          "anchorName": "arrivalDate"
+          "anchorRef": "arrivalDate"
         },
         "duration": {
            "months": 3,
@@ -518,7 +539,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-           "anchorName": "departureDate",
+           "anchorRef": "departureDate",
            "anchorOffset": {
              "hour": 11
            }
@@ -547,7 +568,7 @@ They are composed from:
   "visibilityWindow": {
      "open": {
         "anchor": {
-          "anchorName": "fixedDate",
+          "anchorRef": "fixedDate",
           "fixedDate": "2026-01-01"
           "offset": {
              "hour": 7
@@ -556,7 +577,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-          "anchorName": "fixedDate",
+          "anchorRef": "fixedDate",
           "fixedDate": "2026-12-31"
           "offset": {
              "hour": 23,
@@ -568,7 +589,7 @@ They are composed from:
   "reservationWindow": {
      "open": {
         "anchor": {
-          "anchorName": "arrivalDate"
+          "anchorRef": "arrivalDate"
         },
         "duration": {
            "weeks": 2,
@@ -580,7 +601,7 @@ They are composed from:
      },
      "close": {
         "anchor": {
-          "anchorName": "arrivalDate",
+          "anchorRef": "arrivalDate",
           "anchorOffset": {
             "hour": 20
           }
@@ -590,12 +611,12 @@ They are composed from:
   "checkInWindow": {
      "open": {
         "anchor": {
-          "anchorName": "arrivalDate"
+          "anchorRef": "arrivalDate"
         }
      },
      "close": {
         "anchor": {
-          "anchorName": "departureDate",
+          "anchorRef": "departureDate",
           "anchorOffset": {
             "hour": 23,
             "minute": 59
