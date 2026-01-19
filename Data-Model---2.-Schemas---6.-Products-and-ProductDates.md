@@ -100,7 +100,7 @@ See config.
 |`assets`|[AssetList](#assetlist)|List linking the assets governed by this product date and the base capacity per day|
 |`isReservable`|Boolean|Indicates whether the product is currently reservable. If false, the product is visible but not reservable|
 |`isChangeable`|Boolean|Indicates generally whether reservations are changeable|
-|`isCancelable`|Boolean|Indicates generally whether reservations are changeable| 
+|`isCancellable`|Boolean|Indicates generally whether reservations are cancellable| 
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
 | `lastUpdated`|DateTime|Timestamp of when the item was last updated|
@@ -129,7 +129,7 @@ See config.
 |`partyRules`| [PartyRules](#partyrules) |A list of party behaviours that apply to the productDate|
 |`isReservable`|Boolean|Indicates whether the productDate is currently reservable. If false, the productDate is visible but not reservable| 
 |`isChangeable`|Boolean|Indicates whether reservations for inventory related to the productDate are changeable|
-|`isCancelable`|Boolean|Indicates whether reservations for inventory related to the productDate are changeable|
+|`isCancellable`|Boolean|Indicates whether reservations for inventory related to the productDate are cancellable|
 |`isVisible`|Boolean|Whether or not this item will be returned if it generates a search hit|
 |`timezone`|String|IANA timezone string that the productDate follows (may not be the same as the spatial data to which it applies!)|
 | `creationDate`|DateTime|Timestamp of when the item was first created|
@@ -196,7 +196,7 @@ Example 2: A campground with 3 individual campsites
 |`reservableAfter`|DateTime|The earliest possible datetime after which the item is reservable|
 |`reservableUntil`|DateTime|The latest possible datetime before which the item is reservable|
 |`changeableUntil`|DateTime|The latest possible datetime before which the item is changeable|
-|`cancelableUntil`|DateTime|The latest possible datetime before which the item is cancelable|
+|`cancellableUntil`|DateTime|The latest possible datetime before which the item is cancellable|
 |`checkInAfter`|DateTime|The earliest possible datetime the user can arrive for the experience|
 |`checkOutBefore`|DateTime|The latest possible datetime before which the user must depart from the experience|
 |`noShowAfter`|DateTime|The earliest possible datetime that a user will be considered a 'no-show' if they have not checked in for their experience|
