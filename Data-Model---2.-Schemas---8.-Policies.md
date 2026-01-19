@@ -80,17 +80,15 @@ Anchor rules ensure that booking windows, change windows, and fee calculations b
 Schema:
 ```js
 TemporalAnchor: {
-   anchor: TemporalAnchorEnum;   // ENUM of available temporal anchors
-   offset?: string;              // optional - time-of-day offset (00:00 is default)
-   timezone?: string;            // optional - IANA timezone identifier (America/Vancouver is default)
+   anchorName: TemporalAnchorEnum;   // ENUM of available temporal anchors
+   anchorOffset?: string;              // optional - time-of-day offset (00:00 is default)
    fixedDate?: string;           // optional - calendar date if anchor = fixedDate
 }
 ```
 Property|Type|Required|Description  
 -- | -- | -- | --
-anchor | TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted  
-offset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted
-timezone | string |   | America/Vancouver
+anchorName| TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted  
+anchorOffset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted
 fixedDate | string |   | Calendar date to be used as anchor if `anchor` = "fixedDate"
 
 TemporalAnchorEnum: {
@@ -106,9 +104,10 @@ TemporalAnchorEnum: {
 Example: 
 ```json
 "temporalAnchor": {
-   "anchor": "arrivalDate"
-   "offset": "00:00",
-   "timezone": "America/Vancouver"
+   "anchorName": "arrivalDate"
+   "anchorOffset": {
+      "hours": 7
+   }
 }
 ```
 
@@ -149,7 +148,7 @@ Example:
 ```
 ## Temporal Window Primitive
 
-When an action is allowed or disallowed. They are comprised of a temporal duration primitive, a temporal anchor primitive, and optionally, a local time zone.
+When an action is allowed or disallowed. They are typically comprised of a pair of temporal duration primitives and a temporal anchor primitives, one for 'open', the other for 'close'.
 
 Examples:
 - When reservations open and close
@@ -177,8 +176,6 @@ Example:
 "temporalWindow": {
   "anchor": {
     "anchor": "arrivalDate",
-    "offset": { "hour": 00, "minute": 00 },
-    "timezone": "America/Vancouver"
   },
   "open": {
     "offset": { "months": 4 },
@@ -191,8 +188,16 @@ Example:
     "timeOfDay": { "hour": 23, "minute": 59 }
   }
 }
-
 ```
+The order of operations is important when calculating temporal windows, so as to make the result deterministic.
+1. Calculate the ISO 8601 timestamp of the `anchor` instant, including anchor offsets and timezones, resulting in an `initialInstant`
+2. Perform the duration math on `initialInstant`: Apply the `offset` the appropriate `direction`, resulting in an `intermediateInstant`.
+3. Apply `timeOfDay` offset to 00:00 on the calendar day of the resulting `intermediateInstant` calculated in 2), respecting timezones, resulting in a `finalInstant`  
+
+This order is crucial to avoid temporal nondeterminism:
+- Applying `finalInstant` time-of-day calculation before duration math can cause the result to shift by 1 hour over daylight savings transitions.
+- Performing duration math in UTC may not respect daylight savings transitions in certain timezones. 
+- All calculations must occur in the same timezone.
 
 ## Interval Primitive
 
@@ -200,18 +205,17 @@ Groups of dates that behave as a unit.
 
 Examples:
 - Holiday weekend minimum‑stay requirements
-- Blackout periods where changes are not allowed
-- Peak season pricing intervals
-- Discount intervals
 
-Intervals allow the system to express rules like “if you book any date in this block, special rules apply.”
+Intervals allow the system to express rules like “if you book any date in this block, you must book all days in the block.”
+
+Note that similar rules like "minimum 3 nights stay" can be stored as `minStay` in a booking policy, and do not necessarily enforce the same intent. A `minStay` of 3 on long weekend nights does not force visitors to book specific days, only that their stay must be at least 3 days long. 
 
 Schema:
 ```js
 Interval {
+  label: string                // Label of the interval (identifying what it applies to)
+  description: string          // Description of the interval (describing what it applies to)
   dates: LocalDate[];          // required — list of ISO dates (YYYY-MM-DD)
-  requireAllDates?: boolean;   // optional — default false
-  blockActions?: boolean;      // optional — default false
 }
 ```
 Example: Special event pricing applies only if the entire stay covers July 1–3.
@@ -389,12 +393,220 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
+|`defaultTimezone`|String|IANA string of the default timezone that will be applied if not overridden at the product level|
+|`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
+|`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
 |`visibilityWindow`|TemporalWindow|Visibility window for products using this policy|
 |`reservationWindow`|TemporalWindow|Reservation window for products using this policy|
 |`changeWindow`|TemporalWindow|Change window for products using this policy|
 |`cancellationWindow`|TemporalWindow|Cancellation window for products using this policy|
+|`restrictedBookingWindow`|TemporalWindow|Restriced booking window for products using this policy|
 |`checkInWindow`|TemporalWindow|Check-in/check-out window for products using this policy|
 |`noShowWindow`|TemporalWindow|No-show cutoff for products using this policy|
+|`mandatoryFullStayIntervals`|[Interval]|Intervals where all days must be booked|
+|`minStay`|Number|Minimum number of days for the stay|
+|`maxStay`|Number|Maximum number of days for the stay|
+
+## Example: Frontcountry Camping - Rolling Reservation Window
+```json
+{
+  "pk": "policy::booking::102",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "8f3c132b-44e2-24a3-fd0e-sdf4fg17e9d11",
+  "policyType": "booking",
+  "policyId": 102,
+  "identifier": 102,
+  "policyIdVersion": 1,
+  "displayName": "Standard Frontcountry Camping Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.
+  "defaultTimezone": "America/Vancouver",
+  "isChangeable": true,
+  "isCancellable": true,
+  "visibilityWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "fixedDate",
+          "fixedDate": "2026-01-01"
+          "anchorOffset": {
+             "hour": 7
+          }
+        }  
+     },
+     "close": {
+        "anchor": {
+          "anchorName": "fixedDate",
+          "fixedDate": "2026-12-31"
+          "anchorOffset": {
+             "hour": 23,
+             "minute": 59
+          }
+        }  
+     },
+  },
+  "reservationWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "arrivalDate"
+        },
+        "duration": {
+           "months": 3,
+        },
+        "direction": "before",
+        "timeOfDay": {
+           "hour": 7
+        },
+     },
+     "close": {
+        "anchor": {
+          "anchorName": "arrivalDate",
+        },
+        "duration": {
+           "days": 2,
+        },
+        "direction": "before",
+        "timeOfDay": {
+           "hour": 20
+        },
+        }  
+     }
+  },
+  "checkInWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "arrivalDate"
+          "anchorOffset": {
+            "hour": 13
+          }
+        }
+     },
+     "close": {
+        "anchor": {
+           "anchorName": "departureDate",
+           "anchorOffset": {
+             "hour": 11
+           }
+        }  
+     }
+  },
+  "noShowWindow": {
+     "close": {
+        "anchor": {
+           "anchorName": "arrivalDate",
+        },
+        "duration": {
+          "days": 1
+        },
+        "direction": "after",
+        "timeOfDay": {
+          "hour": 11
+        }
+     }
+  },
+  "restrictedBookingWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "arrivalDate"
+        },
+        "duration": {
+           "months": 3,
+        },
+        "direction": "before",
+        "timeOfDay": {
+           "hour": 7
+        },
+     },
+     "close": {
+        "anchor": {
+           "anchorName": "departureDate",
+           "anchorOffset": {
+             "hour": 11
+           }
+        }  
+     }
+  }
+}
+```
+
+## Example: Backcountry Registrations
+```json
+{
+  "pk": "policy::booking::101",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "8f3c1c2b-4b8e-4a9f-9f0e-2c4c1f7e9d11",
+  "policyType": "booking",
+  "policyId": 101,
+  "identifier": 101,
+  "policyIdVersion": 1,
+  "displayName": "Standard Backcountry Registration Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard backcountry registration experiences. Backcountry registration permits are available up to two weeks before your planned arrival date. You can register between 7am PT on the first day of this two week period up until 8pm on your arrival date.",
+  "defaultTimezone": "America/Vancouver"
+  "isChangeable": false,
+  "isCancellable": false,
+  "visibilityWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "fixedDate",
+          "fixedDate": "2026-01-01"
+          "offset": {
+             "hour": 7
+          }
+        }  
+     },
+     "close": {
+        "anchor": {
+          "anchorName": "fixedDate",
+          "fixedDate": "2026-12-31"
+          "offset": {
+             "hour": 23,
+             "minute": 59
+          }
+        }  
+     },
+  },
+  "reservationWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "arrivalDate"
+        },
+        "duration": {
+           "weeks": 2,
+        },
+        "direction": "before",
+        "timeOfDay": {
+           "hour": 7
+        },
+     },
+     "close": {
+        "anchor": {
+          "anchorName": "arrivalDate",
+          "anchorOffset": {
+            "hour": 20
+          }
+        }  
+     }
+  },
+  "checkInWindow": {
+     "open": {
+        "anchor": {
+          "anchorName": "arrivalDate"
+        }
+     },
+     "close": {
+        "anchor": {
+          "anchorName": "departureDate",
+          "anchorOffset": {
+            "hour": 23,
+            "minute": 59
+          }
+        }  
+     }
+  },
+  "minStay": 1,
+  "maxStay": 14
+}
+```
 
 # Change Policies
 
