@@ -73,16 +73,22 @@ Examples:
 - Arrival Date (00:00 local time)
 - Departure Date (00:00 local time)
 - Reservation Date
-- Fixed calendar datetimes (e.g., “Jan 17 at 08:00 local time”)
+- Fixed calendar datetimes (e.g., “Jan 17 at 08:00”)
 
-Anchor rules ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
+Anchor rules should resolve to a single ISO 8601 timestamp (when combined with the appropriate timezone). They ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
 
-Property|Type|Required|Description  
--- | -- | -- | --
-anchorRef| TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted | 
-anchorOffset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
-fixedDate | string |   | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
-derivedFromWindow| |DerivedAnchorCalc|If `anchorRef` = 'derived, the anchor is derived from a `TemporalWindow`, so the `TemporalWindow` reference and calculation are provided|
+Property|Type|Description  
+-- | -- |  --
+anchor| AnchorRef | The reference point used for time calculations. Determines how windows and durations are interpreted | 
+anchorOffset | string | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
+fixedDate | string | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
+
+### AnchorRef
+Property|Type|Description  
+-- | -- | --
+type|"direct" or "derived|Anchor is either a direct value taken from the booking request or derived from one of those values| 
+anchorRef| TemporalAnchorEnum |If `type` = direct, the reference to the direct value taken from the booking request|
+derivedFrom| DerivedAnchorRef| If `type` = 'derived, the anchor is derived from another value,  reference and calculation method are provided|
 
 ```js
 TemporalAnchorEnum: {
@@ -95,10 +101,14 @@ TemporalAnchorEnum: {
    "derived"              // Anchor is derived from another TemporalWindow
 }
 ```
+
 Example: 
 ```json
 "temporalAnchor": {
-   "anchorRef": "arrivalDate"
+   "anchor": {
+     "type": "direct",
+     "anchorRef": "arrivalDate"
+   }
    "anchorOffset": {
       "hours": 7
    }
@@ -108,26 +118,29 @@ Some `anchorRef` values may need to be derived from calculated temporal windows 
 
 For example, some frontcountry camping offerings enforce a **Restricted Booking Window** where a rolling window is used to make inventory progressively available. The Restricted Booking Window is a duration (often 1 day) calculated in reference to the first day the reservation became available. Bookings made within the Restricted Booking Window cannot be changed or cancelled. 
 
-### DerivedAnchorCalc
+### DerivedAnchorRef
 
 Property|Type|Description  
--- | -- | -- | --
+-- | -- | --
 windowRef| string |Reference of the temporal window to use in the anchor derivation calculation| 
-method| Dervived| DerivedAnchorCalcMethod  | Method to be used to calculate an anchor from a temporal window|
+method| Dervived| DerivedAnchorRefMethod  | Method to be used to calculate an anchor from a temporal window|
 
 ```json
-"DerivedAnchorCalcMethod": [
+"DerivedAnchorRefMethod": [
   "start",                     // Window open
   "end"                        // Window close
 ]
 ```
 
+Example:
 ```json
 "restrictedBookingWindowStart": {
-   "anchorRef": "derived"
-   "derivedFromWindow": {
-      "windowRef": "reservationWindow",
-      "method": "start"
+   "anchor": {
+     "type": "derived",
+     "derivedFrom": {
+       "windowRef": "reservationWindow",
+       "method": "start"
+     }
    }
 }
 ```
