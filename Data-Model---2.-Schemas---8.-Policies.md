@@ -158,12 +158,12 @@ Window rules give the system deterministic control over time‑bounded actions. 
 
 ```js
 TemporalWindow {
-  anchor: TemporalAnchor;     // required — reference point for both boundaries
   open?: WindowBoundary;      // optional — if omitted, window has no opening constraint
   close?: WindowBoundary;     // optional — if omitted, window has no closing constraint
 }
 
 WindowBoundary {
+  anchor: TemporalAnchor;         // required — reference point for boundary
   offset?: TemporalDuration;      // optional — how far before/after the anchor
   direction?: "before" | "after"; // required if offset is present
   timeOfDay?: LocalTime;          // optional — overrides anchor.offset for this boundary
