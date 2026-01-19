@@ -91,13 +91,15 @@ Property|Type|Required|Description  
 anchor | TemporalAnchorEnum |Yes| The reference point used for time calculations. Determines how windows and durations are interpreted  
 offset | string |   | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted
 timezone | string |   | America/Vancouver
-fixedDate | string |   | anchor = "fixedDate"
+fixedDate | string |   | Calendar date to be used as anchor if `anchor` = "fixedDate"
 
 TemporalAnchorEnum: {
-   "arrivalDate",
-   "departureDate",
-   "reservationDate",
-   "fixedDate"
+   "arrivalDate",         // The date of visitor arrival
+   "departureDate",       // The date of visitor departure
+   "reservationDate",     // The date the reservation is made
+   "fixedDate",           // An independent calendar date
+   "rangeStart",          // Product's `rangeStart` value
+   "rangeEnd"             // Product's `rangeEnd` value
 }
 
 
@@ -192,7 +194,7 @@ Example:
 
 ```
 
-### Interval Primitive
+## Interval Primitive
 
 Groups of dates that behave as a unit.
 
@@ -225,7 +227,7 @@ Example: Special event pricing applies only if the entire stay covers July 1–3
 }
 ```
 
-### Eligibility Primitive
+## Eligibility Primitive
 
 Whether a user, booking, or inventory item qualifies for an action.
 
@@ -265,7 +267,7 @@ Example: Min named occupant age is 16 AND max party size is 4 people.
 }
 ```
 
-### Financial Primitive
+## Financial Primitive
 
 What fees apply and under what conditions.
 
@@ -340,7 +342,7 @@ Example: Backcountry registrations are $10/adult, $5/youth.
 }
 ```
 
-### Action Primitive
+## Action Primitive
 
 Which actions are allowed, restricted, or prohibited.
 
@@ -387,8 +389,12 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
-|`visibilityWindow`
-
+|`visibilityWindow`|TemporalWindow|Visibility window for products using this policy|
+|`reservationWindow`|TemporalWindow|Reservation window for products using this policy|
+|`changeWindow`|TemporalWindow|Change window for products using this policy|
+|`cancellationWindow`|TemporalWindow|Cancellation window for products using this policy|
+|`checkInWindow`|TemporalWindow|Check-in/check-out window for products using this policy|
+|`noShowWindow`|TemporalWindow|No-show cutoff for products using this policy|
 
 # Change Policies
 
