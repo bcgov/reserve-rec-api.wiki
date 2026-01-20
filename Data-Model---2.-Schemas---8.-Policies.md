@@ -79,7 +79,7 @@ Anchor rules should resolve to a single ISO 8601 timestamp (when combined with t
 
 Property|Type|Description  
 -- | -- |  --
-anchor| AnchorRef | The reference point used for time calculations. Determines how windows and durations are interpreted | 
+anchorRef| AnchorRef | The reference point used for time calculations. Determines how windows and durations are interpreted | 
 anchorOffset | string | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
 fixedDate | string | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
 
@@ -87,7 +87,7 @@ fixedDate | string | Calendar date to be used as anchor if `anchorRef` = "fixedD
 Property|Type|Description  
 -- | -- | --
 type|"direct" or "derived|Anchor is either a direct value taken from the booking request or derived from one of those values| 
-anchorRef| TemporalAnchorEnum |If `type` = direct, the reference to the direct value taken from the booking request|
+ref| TemporalAnchorEnum |If `type` = direct, the reference to the direct value taken from the booking request|
 derivedFrom| DerivedAnchorRef| If `type` = 'derived, the anchor is derived from another value,  reference and calculation method are provided|
 
 ```js
@@ -98,16 +98,18 @@ TemporalAnchorEnum: {
    "fixedDate",           // An independent calendar date
    "rangeStart",          // Product's `rangeStart` value
    "rangeEnd",            // Product's `rangeEnd` value
-   "derived"              // Anchor is derived from another TemporalWindow
+   "derived",             // Anchor is derived from another TemporalWindow
+   "beginningOfTime",     // Anchor is the start of the Unix epoch, to be used for 'early as possible' cases - 1970-01-01T00:00:00Z
+   "endOfTime"            // Anchor is the end of ISO 8601 time representation, to be used for 'late as possible' cases - 9999-12-31T23:59:59Z
 }
 ```
 
 Example: 
 ```json
 "temporalAnchor": {
-   "anchor": {
+   "anchorRef": {
      "type": "direct",
-     "anchorRef": "arrivalDate"
+     "ref": "arrivalDate"
    }
    "anchorOffset": {
       "hours": 7
@@ -123,19 +125,19 @@ For example, some frontcountry camping offerings enforce a **Restricted Booking 
 Property|Type|Description  
 -- | -- | --
 windowRef| string |Reference of the temporal window to use in the anchor derivation calculation| 
-method| Dervived| DerivedAnchorRefMethod  | Method to be used to calculate an anchor from a temporal window|
+method|DerivedAnchorRefMethod  | Method to be used to calculate an anchor from a temporal window|
 
-```json
+```js
 "DerivedAnchorRefMethod": [
-  "start",                     // Window open
-  "end"                        // Window close
+  "start",                     // Window open (first day of window)
+  "end"                        // Window close (last day of window)
 ]
 ```
 
 Example:
 ```json
 "restrictedBookingWindowStart": {
-   "anchor": {
+   "anchorRef": {
      "type": "derived",
      "derivedFrom": {
        "windowRef": "reservationWindow",
@@ -193,8 +195,8 @@ Window rules give the system deterministic control over time‑bounded actions. 
 
 ```js
 TemporalWindow {
-  open?: WindowBoundary;      // optional — if omitted, window has no opening constraint
-  close?: WindowBoundary;     // optional — if omitted, window has no closing constraint
+  open: WindowBoundary;      // opening time boundary
+  close: WindowBoundary;     // closing time boundary
 }
 
 WindowBoundary {
@@ -205,20 +207,23 @@ WindowBoundary {
 }
 ```
 
-Example: 
+Example: This TemporalWindow describes a time block from 7am on the day four months before the arrival date, to 11:59pm on the arrival date itself.
 ```json
 "temporalWindow": {
-  "anchor": {
-    "anchor": "arrivalDate",
-  },
   "open": {
+    "anchorRef": {
+      "ref": "arrivalDate",
+      "type": "direct"
+    },
     "offset": { "months": 4 },
     "direction": "before",
     "timeOfDay": { "hour": 7, "minute": 0 }
   },
   "close": {
-    "direction": "after",
-    "offset": { "days": 0 },
+    "anchorRef": {
+      "ref": "arrivalDate",
+      "type": "direct"
+    },
     "timeOfDay": { "hour": 23, "minute": 59 }
   }
 }
@@ -430,6 +435,7 @@ They are composed from:
 |`defaultTimezone`|String|IANA string of the default timezone that will be applied if not overridden at the product level|
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
+|`temporalWindows`|TemporalWindowSet|A collection of TemporalWindows used in the policy|
 |`visibilityWindow`|TemporalWindow|Visibility window for products using this policy|
 |`reservationWindow`|TemporalWindow|Reservation window for products using this policy|
 |`changeWindow`|TemporalWindow|Change window for products using this policy|
@@ -440,6 +446,20 @@ They are composed from:
 |`mandatoryFullStayIntervals`|[Interval]|Intervals where all days must be booked|
 |`minStay`|Number|Minimum number of days for the stay|
 |`maxStay`|Number|Maximum number of days for the stay|
+
+TemporalWindowSet: Contains a list of TemporalWindow items that are used in this policy. Each property is a semantic key for each window. Some windows are mandatory, others are optional. This design is scalable for future window category semantics.
+```js
+TemporalWindowSet: {
+  "visibility": TemporalWindow,                // Visibility window for products using this policy
+  "reservation": TemporalWindow,               // Reservation window for products using this policy
+  "change": TemporalWindow,                    // Change window for products using this policy
+  "cancellation": TemporalWindow,              // Cancellation window for products using this policy
+  "checkIn": TemporalWindow,                   // Check-in/check-out window for products using this policy
+  "noShow": TemporalWindow,                    // No-show window for products using this policy
+  "restrictedBooking": TemporalWindow,         // Restriced booking window for products using this policy
+  "customWindow": TemporalWindow               // Example custom window
+}
+```
 
 ## Example: Frontcountry Camping - Rolling Reservation Window
 ```json
@@ -459,8 +479,9 @@ They are composed from:
   "isCancellable": true,
   "visibilityWindow": {
      "open": {
-        "anchor": {
-          "anchorRef": "fixedDate",
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
           "fixedDate": "2026-01-01"
           "anchorOffset": {
              "hour": 7
@@ -468,8 +489,9 @@ They are composed from:
         }  
      },
      "close": {
-        "anchor": {
-          "anchorRef": "fixedDate",
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
           "fixedDate": "2026-12-31"
           "anchorOffset": {
              "hour": 23,
@@ -480,8 +502,9 @@ They are composed from:
   },
   "reservationWindow": {
      "open": {
-        "anchor": {
-          "anchorRef": "arrivalDate"
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
         },
         "duration": {
            "months": 3,
@@ -492,8 +515,9 @@ They are composed from:
         },
      },
      "close": {
-        "anchor": {
-          "anchorRef": "arrivalDate",
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate",
         },
         "duration": {
            "days": 2,
@@ -507,16 +531,18 @@ They are composed from:
   },
   "checkInWindow": {
      "open": {
-        "anchor": {
-          "anchorRef": "arrivalDate"
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
           "anchorOffset": {
             "hour": 13
           }
         }
      },
      "close": {
-        "anchor": {
-           "anchorRef": "departureDate",
+        "anchorRef": {
+           "type": "direct",
+           "ref": "departureDate",
            "anchorOffset": {
              "hour": 11
            }
@@ -525,8 +551,9 @@ They are composed from:
   },
   "noShowWindow": {
      "close": {
-        "anchor": {
-           "anchorRef": "arrivalDate",
+        "anchorRef": {
+           "type": "direct",
+           "ref": "arrivalDate",
         },
         "duration": {
           "days": 1
@@ -539,26 +566,28 @@ They are composed from:
   },
   "restrictedBookingWindow": {
      "open": {
-        "anchor": {
-          "anchorRef": "arrivalDate"
-        },
-        "duration": {
-           "months": 3,
-        },
-        "direction": "before",
-        "timeOfDay": {
-           "hour": 7
-        },
+        "anchorRef": {
+          "type": "derived",
+          "derivedFrom": {
+            "windowRef": "reservationWindow",
+            "method": "start"
+         },
      },
      "close": {
-        "anchor": {
-           "anchorRef": "departureDate",
-           "anchorOffset": {
-             "hour": 11
-           }
-        }  
+        "anchorRef": {
+          "type": "derived",
+          "derivedFrom": {
+            "windowRef": "reservationWindow",
+            "method": "start"
+          }
+        },
+        "duration": {
+          "hours": 24
+        },
+        "direction": "after"
      }
-  }
+  },
+  "
 }
 ```
 
