@@ -721,18 +721,18 @@ Example: Backcountry Registrations
 ## Example: Day Use Offerings
 ```json
 {
-  "pk": "policy::booking::102",
+  "pk": "policy::booking::103",
   "sk": "v1",
   "schema": "policy",
-  "globalId": "8f3c132b-44e2-24a3-fd0e-sdf4fg17e9d11",
+  "globalId": "3a7f9e2d-8c1b-4f6a-9d3e-5b8c2a1f4e7d",
   "policyType": "booking",
-  "policyId": 102,
-  "identifier": 102,
+  "policyId": 103,
+  "identifier": 103,
   "policyIdVersion": 1,
-  "displayName": "Standard Frontcountry Camping Policy",
-  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.",
+  "displayName": "Standard Day Use Booking Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard day use (AM) trail offerings. Day use bookings allow for reservations same-day and up to two days in advance. The maximum stay is 1 day. This booking policy governs bookings for trails that subscribe to the AM/PM time slot model, in particluar those that offer day use (AM) reservations. The AM slot is from 7am to 12pm daily. Cancellations allowed only.",
   "defaultTimezone": "America/Vancouver",
-  "isChangeable": true,
+  "isChangeable": false,
   "isCancellable": true,
   "temporalWindows": {
     "visibilityWindow": {
@@ -761,11 +761,11 @@ Example: Backcountry Registrations
     "reservationWindow": {
       "open": {
         "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate"
+          "ref": "arrivalDate",
+          "type": "direct"
         },
         "duration": {
-          "months": 3
+          "days": 2
         },
         "direction": "before",
         "timeOfDay": {
@@ -774,113 +774,49 @@ Example: Backcountry Registrations
       },
       "close": {
         "anchorRef": {
+          "ref": "arrivalDate",
           "type": "direct",
-          "ref": "arrivalDate"
-        },
-        "duration": {
-          "days": 2
-        },
-        "direction": "before",
-        "timeOfDay": {
-          "hour": 20
-        }
-      }
-    }
-  },
-  "checkInWindow": {
-    "open": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate",
-        "anchorOffset": {
-          "hour": 13
-        }
-      }
-    },
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "departureDate",
-        "anchorOffset": {
-          "hour": 11
-        }
-      }
-    }
-  },
-  "noShowWindow": {
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate",
-        "anchorOffset": {
-          "hour": 11
-        }
-      },
-      "duration": {
-        "days": 1
-      },
-      "direction": "after",
-      "timeOfDay": {
-        "hour": 11
-      }
-    }
-  },
-  "restrictedBookingWindow": {
-    "open": {
-      "anchorRef": {
-        "type": "derived",
-        "derivedFrom": {
-          "windowRef": "reservationWindow",
-          "method": "start"
-        }
-      },
-      "close": {
-        "anchorRef": {
-          "type": "derived",
-          "derivedFrom": {
-            "windowRef": "reservationWindow",
-            "method": "start"
+          "anchorOffset": {
+            "hour": 12
           }
-        },
-        "duration": {
-          "hours": 24
-        },
-        "direction": "after"
+        }
       }
-    }
-  },
-  "changeWindow": {
-    "open": {
-      "anchorRef": {
-        "ref": "beginningOfTime",
-        "type": "direct"
+    },
+    "checkInWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "arrivalDate",
+          "type": "direct",
+          "anchorOffset": {
+            "hour": 7
+          }
+        }
       },
       "close": {
         "anchorRef": {
+          "ref": "arrivalDate",
           "type": "direct",
-          "ref": "arrivalDate"
-        },
-        "duration": {
-          "days": 2
-        },
-        "direction": "before"
-      }
-    }
-  },
-  "cancellationWindow": {
-    "open": {
-      "anchorRef": {
-        "ref": "beginningOfTime",
-        "type": "direct"
+          "anchorOffset": {
+            "hour": 12
+          }
+        }
       }
     },
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate"
+    "cancellationWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "beginningOfTime",
+          "type": "direct"
+        }
       },
-      "timeOfDay": {
-        "hour": 20
+      "close": {
+        "anchorRef": {
+          "ref": "arrivalDate",
+          "type": "direct",
+          "anchorOffset": {
+            "hour": 12
+          }
+        }
       }
     }
   },
@@ -888,7 +824,7 @@ Example: Backcountry Registrations
     "days": 1
   },
   "maxStay": {
-    "days": 14
+    "days": 1
   }
 }
 ```
