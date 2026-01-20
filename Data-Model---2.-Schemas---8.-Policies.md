@@ -436,16 +436,8 @@ They are composed from:
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
 |`temporalWindows`|TemporalWindowSet|A collection of TemporalWindows used in the policy|
-|`visibilityWindow`|TemporalWindow|Visibility window for products using this policy|
-|`reservationWindow`|TemporalWindow|Reservation window for products using this policy|
-|`changeWindow`|TemporalWindow|Change window for products using this policy|
-|`cancellationWindow`|TemporalWindow|Cancellation window for products using this policy|
-|`restrictedBookingWindow`|TemporalWindow|Restriced booking window for products using this policy|
-|`checkInWindow`|TemporalWindow|Check-in/check-out window for products using this policy|
-|`noShowWindow`|TemporalWindow|No-show cutoff for products using this policy|
-|`mandatoryFullStayIntervals`|[Interval]|Intervals where all days must be booked|
-|`minStay`|Number|Minimum number of days for the stay|
-|`maxStay`|Number|Maximum number of days for the stay|
+|`minStay`|TemporalDuration|Minimum length of stay|
+|`maxStay`|TemporalDuration|Maximum length of stay|
 
 TemporalWindowSet: Contains a list of TemporalWindow items that are used in this policy. Each property is a semantic key for each window. Some windows are mandatory, others are optional. This design is scalable for future window category semantics.
 ```js
@@ -458,6 +450,96 @@ TemporalWindowSet: {
   "noShow": TemporalWindow,                    // No-show window for products using this policy
   "restrictedBooking": TemporalWindow,         // Restriced booking window for products using this policy
   "customWindow": TemporalWindow               // Example custom window
+}
+```
+Example: Backcountry Registrations
+```json
+{
+  "pk": "policy::booking::101",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "8f3c1c2b-4b8e-4a9f-9f0e-2c4c1f7e9d11",
+  "policyType": "booking",
+  "policyId": 101,
+  "identifier": 101,
+  "policyIdVersion": 1,
+  "displayName": "Standard Backcountry Registration Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard backcountry registration experiences. Backcountry registration permits are available up to two weeks before your planned arrival date. You can register between 7am PT on the first day of this two week period up until 8pm on your arrival date.",
+  "defaultTimezone": "America/Vancouver",
+  "isChangeable": false,
+  "isCancellable": false,
+  "temporalWindows": {
+    "visibilityWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
+          "fixedDate": "2026-01-01",
+          "anchorOffset": {
+            "hour": 7
+          }
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
+          "fixedDate": "2026-12-31",
+          "anchorOffset": {
+            "hour": 23,
+            "minute": 59
+          }
+        }
+      }
+    },
+    "reservationWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "arrivalDate""type": "direct",
+        },
+        "duration": {
+          "weeks": 2
+        },
+        "direction": "before",
+        "timeOfDay": {
+          "hour": 7
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "ref": "arrivalDate",
+          "type": "direct",
+          "anchorOffset": {
+            "hour": 20
+          }
+        }
+      }
+    },
+    "checkInWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "arrivalDate",
+          "type": "direct",
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "ref": "departureDate",
+          "type": "direct",
+          "anchorOffset": {
+            "hour": 23,
+            "minute": 59
+          }
+        }
+      }
+    }
+  },
+  "minStay": {
+    "days": 1
+  },
+  "maxStay": {
+    "days": 14
+  }
 }
 ```
 
@@ -473,107 +555,111 @@ TemporalWindowSet: {
   "identifier": 102,
   "policyIdVersion": 1,
   "displayName": "Standard Frontcountry Camping Policy",
-  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.
+  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.",
   "defaultTimezone": "America/Vancouver",
   "isChangeable": true,
   "isCancellable": true,
-  "visibilityWindow": {
-     "open": {
+  "temporalWindows": {
+    "visibilityWindow": {
+      "open": {
         "anchorRef": {
           "ref": "fixedDate",
           "type": "direct",
-          "fixedDate": "2026-01-01"
+          "fixedDate": "2026-01-01",
           "anchorOffset": {
-             "hour": 7
+            "hour": 7
           }
-        }  
-     },
-     "close": {
+        }
+      },
+      "close": {
         "anchorRef": {
           "ref": "fixedDate",
           "type": "direct",
-          "fixedDate": "2026-12-31"
+          "fixedDate": "2026-12-31",
           "anchorOffset": {
-             "hour": 23,
-             "minute": 59
+            "hour": 23,
+            "minute": 59
           }
-        }  
-     },
-  },
-  "reservationWindow": {
-     "open": {
+        }
+      }
+    },
+    "reservationWindow": {
+      "open": {
         "anchorRef": {
           "type": "direct",
           "ref": "arrivalDate"
         },
         "duration": {
-           "months": 3,
+          "months": 3
         },
         "direction": "before",
         "timeOfDay": {
-           "hour": 7
-        },
-     },
-     "close": {
+          "hour": 7
+        }
+      },
+      "close": {
         "anchorRef": {
           "type": "direct",
-          "ref": "arrivalDate",
+          "ref": "arrivalDate"
         },
         "duration": {
-           "days": 2,
+          "days": 2
         },
         "direction": "before",
         "timeOfDay": {
-           "hour": 20
-        },
-        }  
-     }
+          "hour": 20
+        }
+      }
+    }
   },
   "checkInWindow": {
-     "open": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate"
-          "anchorOffset": {
-            "hour": 13
-          }
+    "open": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate",
+        "anchorOffset": {
+          "hour": 13
         }
-     },
-     "close": {
-        "anchorRef": {
-           "type": "direct",
-           "ref": "departureDate",
-           "anchorOffset": {
-             "hour": 11
-           }
-        }  
-     }
-  },
-  "noShowWindow": {
-     "close": {
-        "anchorRef": {
-           "type": "direct",
-           "ref": "arrivalDate",
-        },
-        "duration": {
-          "days": 1
-        },
-        "direction": "after",
-        "timeOfDay": {
+      }
+    },
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "departureDate",
+        "anchorOffset": {
           "hour": 11
         }
-     }
+      }
+    }
+  },
+  "noShowWindow": {
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate",
+        "anchorOffset": {
+          "hour": 11
+        }
+      },
+      "duration": {
+        "days": 1
+      },
+      "direction": "after",
+      "timeOfDay": {
+        "hour": 11
+      }
+    }
   },
   "restrictedBookingWindow": {
-     "open": {
-        "anchorRef": {
-          "type": "derived",
-          "derivedFrom": {
-            "windowRef": "reservationWindow",
-            "method": "start"
-         },
-     },
-     "close": {
+    "open": {
+      "anchorRef": {
+        "type": "derived",
+        "derivedFrom": {
+          "windowRef": "reservationWindow",
+          "method": "start"
+        }
+      },
+      "close": {
         "anchorRef": {
           "type": "derived",
           "derivedFrom": {
@@ -585,89 +671,225 @@ TemporalWindowSet: {
           "hours": 24
         },
         "direction": "after"
-     }
+      }
+    }
   },
-  "
+  "changeWindow": {
+    "open": {
+      "anchorRef": {
+        "ref": "beginningOfTime",
+        "type": "direct"
+      },
+      "close": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
+        },
+        "duration": {
+          "days": 2
+        },
+        "direction": "before"
+      }
+    }
+  },
+  "cancellationWindow": {
+    "open": {
+      "anchorRef": {
+        "ref": "beginningOfTime",
+        "type": "direct"
+      }
+    },
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate"
+      },
+      "timeOfDay": {
+        "hour": 20
+      }
+    }
+  },
+  "minStay": {
+    "days": 1
+  },
+  "maxStay": {
+    "days": 14
+  }
 }
 ```
 
-## Example: Backcountry Registrations
+## Example: Day Use Offerings
 ```json
 {
-  "pk": "policy::booking::101",
+  "pk": "policy::booking::102",
   "sk": "v1",
   "schema": "policy",
-  "globalId": "8f3c1c2b-4b8e-4a9f-9f0e-2c4c1f7e9d11",
+  "globalId": "8f3c132b-44e2-24a3-fd0e-sdf4fg17e9d11",
   "policyType": "booking",
-  "policyId": 101,
-  "identifier": 101,
+  "policyId": 102,
+  "identifier": 102,
   "policyIdVersion": 1,
-  "displayName": "Standard Backcountry Registration Policy",
-  "description": "Defines booking, visibility, and stay requirements for standard backcountry registration experiences. Backcountry registration permits are available up to two weeks before your planned arrival date. You can register between 7am PT on the first day of this two week period up until 8pm on your arrival date.",
-  "defaultTimezone": "America/Vancouver"
-  "isChangeable": false,
-  "isCancellable": false,
-  "visibilityWindow": {
-     "open": {
-        "anchor": {
-          "anchorRef": "fixedDate",
-          "fixedDate": "2026-01-01"
-          "offset": {
-             "hour": 7
-          }
-        }  
-     },
-     "close": {
-        "anchor": {
-          "anchorRef": "fixedDate",
-          "fixedDate": "2026-12-31"
-          "offset": {
-             "hour": 23,
-             "minute": 59
-          }
-        }  
-     },
-  },
-  "reservationWindow": {
-     "open": {
-        "anchor": {
-          "anchorRef": "arrivalDate"
-        },
-        "duration": {
-           "weeks": 2,
-        },
-        "direction": "before",
-        "timeOfDay": {
-           "hour": 7
-        },
-     },
-     "close": {
-        "anchor": {
-          "anchorRef": "arrivalDate",
+  "displayName": "Standard Frontcountry Camping Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.",
+  "defaultTimezone": "America/Vancouver",
+  "isChangeable": true,
+  "isCancellable": true,
+  "temporalWindows": {
+    "visibilityWindow": {
+      "open": {
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
+          "fixedDate": "2026-01-01",
           "anchorOffset": {
-            "hour": 20
+            "hour": 7
           }
-        }  
-     }
-  },
-  "checkInWindow": {
-     "open": {
-        "anchor": {
-          "anchorRef": "arrivalDate"
         }
-     },
-     "close": {
-        "anchor": {
-          "anchorRef": "departureDate",
+      },
+      "close": {
+        "anchorRef": {
+          "ref": "fixedDate",
+          "type": "direct",
+          "fixedDate": "2026-12-31",
           "anchorOffset": {
             "hour": 23,
             "minute": 59
           }
-        }  
-     }
+        }
+      }
+    },
+    "reservationWindow": {
+      "open": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
+        },
+        "duration": {
+          "months": 3
+        },
+        "direction": "before",
+        "timeOfDay": {
+          "hour": 7
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
+        },
+        "duration": {
+          "days": 2
+        },
+        "direction": "before",
+        "timeOfDay": {
+          "hour": 20
+        }
+      }
+    }
   },
-  "minStay": 1,
-  "maxStay": 14
+  "checkInWindow": {
+    "open": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate",
+        "anchorOffset": {
+          "hour": 13
+        }
+      }
+    },
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "departureDate",
+        "anchorOffset": {
+          "hour": 11
+        }
+      }
+    }
+  },
+  "noShowWindow": {
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate",
+        "anchorOffset": {
+          "hour": 11
+        }
+      },
+      "duration": {
+        "days": 1
+      },
+      "direction": "after",
+      "timeOfDay": {
+        "hour": 11
+      }
+    }
+  },
+  "restrictedBookingWindow": {
+    "open": {
+      "anchorRef": {
+        "type": "derived",
+        "derivedFrom": {
+          "windowRef": "reservationWindow",
+          "method": "start"
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "type": "derived",
+          "derivedFrom": {
+            "windowRef": "reservationWindow",
+            "method": "start"
+          }
+        },
+        "duration": {
+          "hours": 24
+        },
+        "direction": "after"
+      }
+    }
+  },
+  "changeWindow": {
+    "open": {
+      "anchorRef": {
+        "ref": "beginningOfTime",
+        "type": "direct"
+      },
+      "close": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate"
+        },
+        "duration": {
+          "days": 2
+        },
+        "direction": "before"
+      }
+    }
+  },
+  "cancellationWindow": {
+    "open": {
+      "anchorRef": {
+        "ref": "beginningOfTime",
+        "type": "direct"
+      }
+    },
+    "close": {
+      "anchorRef": {
+        "type": "direct",
+        "ref": "arrivalDate"
+      },
+      "timeOfDay": {
+        "hour": 20
+      }
+    }
+  },
+  "minStay": {
+    "days": 1
+  },
+  "maxStay": {
+    "days": 14
+  }
 }
 ```
 
