@@ -399,7 +399,7 @@ Action rules define the operational boundaries of each policy type.
 
 Policy primitives are the foundational building blocks of the reservation governance model. Each primitive represents a small, focused concept—such as a time window, a duration constraint, or an eligibility requirement. Policy types (Booking, Change, Party, Fee) are not independent inventions; they are compositions of these primitives arranged to express the rules relevant to each domain.
 
-## Policy Types
+# Policy Types
 The system defines four core policy types:
 - [Booking Policy](#booking-policies) — when users can book and how stays are structured
 - [Change Policy](#change-policies) — how reservations can be modified or cancelled
@@ -408,7 +408,7 @@ The system defines four core policy types:
 
 Each type has its own schema and composition of primitives, described in the following sections.
 
-# Booking Policies
+## Booking Policies
 
 Booking policies govern how inventory becomes available and how users claim it.
 
@@ -452,7 +452,7 @@ TemporalWindowSet: {
   "customWindow": TemporalWindow               // Example custom window
 }
 ```
-Example: Backcountry Registrations
+### Example: Backcountry Registrations
 ```json
 {
   "pk": "policy::booking::101",
@@ -543,7 +543,7 @@ Example: Backcountry Registrations
 }
 ```
 
-## Example: Frontcountry Camping - Rolling Reservation Window
+### Example: Frontcountry Camping - Rolling Reservation Window
 ```json
 {
   "pk": "policy::booking::102",
@@ -718,7 +718,7 @@ Example: Backcountry Registrations
 }
 ```
 
-## Example: Day Use Offerings
+### Example: Day Use Offerings
 ```json
 {
   "pk": "policy::booking::103",
