@@ -850,6 +850,50 @@ They are composed from:
 - Eligibility Primitives — age, party size, vehicles, group composition
 - Action Primitives — whether multi‑unit bookings are allowed
 
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`pk`|String|Partition key for the item. Always begins with `policy::<policyType>::<policyId>`. Groups all versions of the same policy.|
+|`sk`|String|Sort key uniquely identifying the item within the partition. For policies it is the `v<policyIdVersion>` or `latest`|
+|`schema`|String|Item datatype/schema. Will always be 'policy' for policies.|
+|`globalId`|String|UUID used for GSIs and cross‑collection lookups.|
+|`policyType`|String|[Type of policy](#policy-types)|
+|`policyId`|Number|Identifier uniquely distinguishing this particular policy from other policies of the same type|
+|`identifier`|Number|See `policyId`|
+|`policyIdVersion`|Number|Version of the policy this specific data item refers to|
+|`displayName`|String|Human‑readable name of the item.|
+|`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
+|`partyComposition`|PartyComposition|Ruleset governing valid party compositions|
+|`equipmentComposition`|PartyComposition|Ruleset governing valid equipment compositions|
+|`validCompositions`|[ValidComposition]|Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
+
+PartyComposition
+```js
+PartyComposition: {
+  adult: PartyCategory,
+  youth: PartyCategory,
+  child: PartyCategory,
+  senior: PartyCategory,
+  custom: PartyCategory
+}
+
+EquipmentComposition: {
+  tent: PartyCategory,
+  camperVan: PartyCategory,
+  trailerSub18ft: PartyCategory,
+  trailerOrRVUpTo32ft: PartyCategory,
+  trailerOrRVOver32ft: PartyCategory,
+  canoe: PartyCategory
+}
+```
+PartyCategory
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`categoryId`|String|Identifier for the party category|
+|`label`|String|Label that will be used in form fields to identify this category field|
+|`subLabel`|String|Sub-label that will be used in form fields to identify this category field|
+|`description`|String|Public-facing descriptive text explaining the category|
+|`maxCount`|Number|Maximum number of units of this type|
+
 # Fee Policies
 
 Fee policies govern what users pay and when fees apply.
