@@ -878,6 +878,7 @@ PartyComposition: {
 
 EquipmentComposition: {
   tent: PartyCategory,
+  vehicle: PartyCategory,
   camperVan: PartyCategory,
   trailerSub18ft: PartyCategory,
   trailerOrRVUpTo32ft: PartyCategory,
