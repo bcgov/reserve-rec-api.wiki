@@ -910,7 +910,7 @@ Operators = [
  "gte",            // greater than or equal
 ]
 ```
-
+A brief example:
 ```js
 CompositionRules = [
     {
@@ -945,107 +945,181 @@ Example: Camping party size breakdown for frontcountry campgrounds. The party si
   "policyIdVersion": 1,
   "displayName": "Standard Frontcountry Camping Party Policy",
   "description": "Defines party and equipment limits for frontcountry camping reservations. Parties must have at least 1 person over 16 years of age, no more than four people over 16 years of age, and a maximum of 8 total people including youths. Equipment limits include a maximum of 2 vehicles and various camping gear restrictions.",
-  "compositionGroups": [
-
-  "partyComposition": {
-    "adult": {
+  "partyGroups": [
+    "people",
+    "adults",
+    "vehicles"
+  ],
+  "partyComposition": [
+    {
+      "id": "adult",
       "label": "Adult (16+ years)",
-      "min": 1,
+      "groups": [
+        "adults",
+        "people"
+      ],
+      "min": 0,
       "max": 4
     },
-    "youth": {
+    {
+      "id": "senior",
+      "label": "Senior (65+ years)",
+      "groups": [
+        "adults",
+        "people"
+      ],
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "youth",
       "label": "Youth (0-15 years)",
+      "groups": [
+        "people"
+      ],
       "min": 0,
       "max": 7
-    }
-  },
-  "equipmentComposition": {
-    "vehicle": {
-      "label": "Vehicle",
+    },
+    {
+      "id": "standardVehicle",
+      "label": "Standard Vehicle",
+      "groups": [
+        "vehicles"
+      ],
       "min": 0,
       "max": 2
     },
-    "tent": {
-      "label": "Tent",
-      "min": 0,
-      "max": 3
-    },
-    "camperVan": {
+    {
+      "id": "camperVan",
       "label": "Camper Van",
+      "groups": [
+        "vehicles"
+      ],
       "min": 0,
       "max": 1
     },
-    "vehicleWithTrailerSub18ft": {
+    {
+      "id": "vehicleWithTrailerSub18ft",
       "label": "Vehicle With Trailer (less than 18ft long)",
+      "groups": [
+        "vehicles"
+      ],
       "min": 0,
       "max": 1
     },
-    "vehicleWithTrailerOrRVUpTo32ft": {
+    {
+      "id": "vehicleWithTrailerOrRVUpTo32ft",
       "label": "Vehicle With Trailer or RV (18ft to 32ft long)",
-      "description": "RVs may be towing",
+      "groups": [
+        "vehicles"
+      ],
       "min": 0,
       "max": 1
     },
-    "vehicleWithTrailerOrRVOver32ft": {
+    {
+      "id": "vehicleWithTrailerOrRVOver32ft",
       "label": "Vehicle With Trailer or RV (over 32ft long)",
+      "groups": [
+        "vehicles"
+      ],
       "min": 0,
       "max": 1
     },
-    "motorcycle": {
+    {
+      "id": "motorcycle",
       "label": "Motorcycle",
       "min": 0,
       "max": 4
     }
-  },
-  "compositionRules": {
-    "globalPartyMin": 1,
-    "globalPartyMax": 8,
-    "validCompositions": [
-      {
-        "label": "At most one motorcycle per adult",
-        "errorMsg": "You can only have one motorcycle per adult in your party.",
-        "if": [
-          {
-            "field": "equipment.motorcycle",
-            "op": "gte",
+  ],
+  "compositionRules": [
+    {
+      "label": "At most 8 people per party",
+      "errorMsg": "You may have at most eight (8) people in your party.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "people"
+          },
+          "op": "leq",
+          "rhs": {
+            "type": "constant",
+            "value": 8
+          }
+        }
+      ]
+    },
+    {
+      "label": "At most 4 adults per party",
+      "errorMsg": "You may have a maximum of four (4) adults per party.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "adults"
+          },
+          "op": "leq",
+          "rhs": {
+            "type": "constant",
+            "value": 4
+          }
+        }
+      ]
+    },
+    {
+      "label": "At most two vehicles per party",
+      "errorMsg": "You may only have a maximum of two vehicles in your party.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "vehicles"
+          },
+          "op": "leq",
+          "rhs": {
+            "type": "constant",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "At most one motorcycle per adult",
+      "errorMsg": "You can only have one motorcycle per adult in your party.",
+      "if": [
+        {
+          "lhs": {
+            "type": "category",
+            "value": "motorcycle"
+          },
+          "op": "gte",
+          "rhs": {
+            "type": "constant",
             "value": 1
           }
-        ],
-        "then": [
-          {
-            "field": "equipment.motorcycle",
-            "op": "lte",
-            "ref": "party.adult"
+        }
+      ],
+      "then": [
+        {
+          "lhs": {
+            "type": "category",
+            "value": "motorcycle"
+          },
+          "op": "lte",
+          "rhs": {
+            "type": "group",
+            "value": "adults"
           }
-        ]
-      }
-    ]
-  }
+        }
+      ]
+    }
+  ]
 }
 ``` 
-
-```js
-CompositionRules = {
-  globalMin: Number,                 // Min party size
-  globalMax: Number,                 // Max party size
-  validCompositions: [               // Rules that enforce party composition using logical statements
-   {
-     if: [{
-       field: String,
-       op: String,
-       value: Any
-     }],
-     then: [{
-       field: String,
-       op: String,
-       value: Any
-     }]
-   }
- ]
-}
-```
-
-
 # Fee Policies
 
 Fee policies govern what users pay and when fees apply.
