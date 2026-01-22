@@ -844,7 +844,7 @@ They are composed from:
 
 # Party Policies
 
-Party policies govern who can participate in a reservation.
+Party policies govern who can participate in a reservation, and what allowable compositions make up a party.
 
 They are composed from:
 - Eligibility Primitives — age, party size, vehicles, group composition
