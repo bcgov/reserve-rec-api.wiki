@@ -1052,6 +1052,24 @@ Example: Camping party size breakdown for frontcountry campgrounds. The party si
       ]
     },
     {
+      "label": "At least 1 adult per party",
+      "errorMsg": "You must have at least one (1) adult per party.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "adults"
+          },
+          "op": "geq",
+          "rhs": {
+            "type": "constant",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
       "label": "At most 4 adults per party",
       "errorMsg": "You may have a maximum of four (4) adults per party.",
       "if": [],
