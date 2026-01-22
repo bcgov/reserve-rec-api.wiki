@@ -848,8 +848,8 @@ Party policies govern who can participate in a reservation.
 
 They are composed from:
 - Eligibility Primitives — age, party size, vehicles, group composition
-- Action Primitives — whether multi‑unit bookings are allowed
 
+#### Party Policy
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 |`pk`|String|Partition key for the item. Always begins with `policy::<policyType>::<policyId>`. Groups all versions of the same policy.|
@@ -862,74 +862,74 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
-|`compositionGroups`|[String]|List of party or equipment groups that can be used in `compositionRule` calculations|
-|`partyComposition`|PartyComposition|Ruleset governing valid party compositions|
-|`equipmentComposition`|PartyComposition|Ruleset governing valid equipment compositions|
-|`compositionRules`|[CompositionRules]|(future state) Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
+|`partyGroups`|[String]|List semantic groups that can be used to gather similar PartyCategory items in `compositionRule` calculations|
+|`partyComposition`|[PartyCategory]|A list of categories of countable party units and their limits|
+|`compositionRules`|[CompositionRule]|(future state) Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
 
-PartyComposition
-```js
-PartyComposition: {
-  adult: PartyCategory,
-  youth: PartyCategory,
-  child: PartyCategory,
-  senior: PartyCategory,
-  custom: PartyCategory
-}
-
-EquipmentComposition: {
-  tent: PartyCategory,
-  vehicle: PartyCategory,
-  camperVan: PartyCategory,
-  trailerSub18ft: PartyCategory,
-  trailerOrRVUpTo32ft: PartyCategory,
-  trailerOrRVOver32ft: PartyCategory,
-  canoe: PartyCategory
-}
-
-CompositionGroups: [
-  "adult",                 // Groups all adults, even if some are seniors
-  "vehicle"                // Groups all vehicles
-]
-```
-PartyCategory
+#### PartyCategory
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
+|`id`|String|A unique identifier for the category. Must be unique within the party policy|
 |`label`|String|Label that will be used in form fields to identify this category field|
 |`subLabel`|String|Sub-label that will be used in form fields to identify this category field|
 |`description`|String|Public-facing descriptive text explaining the category|
-|`compositionGroup`|String|CompositionGroup, if it applies|
+|`groups`|[String]|PartyGroups the category belongs to, if any|
 |`min`|Number|Minimum number of units of this type|
 |`max`|Number|Maximum number of units of this type|
 
-CompositionRules: In a future state where the system handles frontcountry camping, there is a very specific allowable breakdown of party compositions involving the [number of adults to the number of children](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf) in a single party.
+CompositionRules: In a future state where the system handles frontcountry camping, there is a very specific allowable breakdown of party compositions involving the [number of adults to the number of youths](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf) in a single party.
 
-CompositionRules have a `globalPartyMin` and `globalPartyMax` that enforce overall party sizes. In future cases, more flexible and intricate party composition rules may apply, so this data concept remains extensible for future cases.
+#### CompositionRule
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`label`|String|Label that will be used to identify this rule|
+|`failMsg`|String|A helpful error message that can be displayed in the event of a rule failing|
+|`if`|[Expression]|Array of 'if' expressions, chained by AND|
+|`then`|[Expression]|Array of 'then' expressions, chained by AND|
+
+#### Expression
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`lhs`|Operand|Lefthand side expression|
+|`op`|String|Operator|
+|`rhs`|Operand|Righthand side expression|
+
+#### Operand
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`type`|String|Operand type: "constant", "category", or "group"|
+|`value`|Any|Operand value|
 
 ```js
-CompositionRules = {
-  globalPartyMin: Number,                 // Min party size
-  globalPartyMax: Number,                 // Max party size
-  validCompositions: [
+Operators = [
+ "eq",             // equal
+ "neq",            // not equal
+ "lt",             // less than
+ "lte",            // less than or equal
+ "gt",             // greater than
+ "gte",            // greater than or equal
+]
+```
+
+```js
+CompositionRules = [
     {
       "label": "Max 5 youths if there are 3 adults",                               // A human readable label for the rule
       "failMsg": "You can have a maximum of 5 youths if you have 3 adults",        // A helpful error message that can be displayed in the event of a rule failing  
-      "if": [{
-        "field": "party.adult",
-        "op": "eq",
-        "value": 3
+      "if": [{                                                                     // array of 'if' expressions - chained by AND
+        "lhs": { "type": "category", "value": "adult" },                           // lefthand side operand
+        "op": "eq",                                                                // operator
+        "rhs": { "type": "constant", "value": 3 }                                  // righthand side operand
       }],
-      "then": [{
-        "field": "party.youth",
+      "then": [{                                                                   // array of 'then' expressions - chained by AND
+        "lhs": { "type": "category", "value": "youth" },
         "op": "lte",
-        "value": 5
+        "rhs": { "type": "constant", "value": 5 }
       }]
     }
   ]
 }
 ```
-
-Note that the implication of `validComposition` is very complex and can likely be ignored for all cases until Frontcountry Camping is introduced. 
 
 Example: Camping party size breakdown for frontcountry campgrounds. The party sizerules that apply to frontcountry are outlined in [this document](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf).
 
