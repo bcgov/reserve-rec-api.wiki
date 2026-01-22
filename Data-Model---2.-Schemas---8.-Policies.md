@@ -931,17 +931,117 @@ CompositionRules = [
 }
 ```
 
-Example: Camping party size breakdown for frontcountry campgrounds. The party sizerules that apply to frontcountry are outlined in [this document](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf).
+### Example: Day use pass (trail) breakdown
+This is a fictitious party policy for a trail. It enforces the following rules:
+- You can have up to **4 counted people** (adults + seniors + youths), plus **up to 3 children under 5** who don't count towards the counted person limit.
+- You must have at least one person considered an **adult** (adults + seniors)
 
 ```json
 {
   "pk": "policy::party::101",
   "sk": "v1",
   "schema": "policy",
-  "globalId": "3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+  "globalId": "e123f456-7890-1a2b-3c4d-567890abcdef",
   "policyType": "party",
   "policyId": 101,
   "identifier": 101,
+  "policyIdVersion": 1,
+  "displayName": "Standard Day Use Trail Party Policy",
+  "description": "Defines party limits for trail usage, people only. Children 5 and under are not counted towards party limits.",
+  "partyGroups": [
+    "people",
+    "adults"
+  ],
+  "partyComposition": [
+    {
+      "id": "adult",
+      "label": "Adult (16+ years)",
+      "groups": [
+        "adults",
+        "people"
+      ],
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "senior",
+      "label": "Senior (65+ years)",
+      "groups": [
+        "adults",
+        "people"
+      ],
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "youth",
+      "label": "Youth (6-15 years)",
+      "groups": [
+        "people"
+      ],
+      "min": 0,
+      "max": 3
+    },
+    {
+      "id": "child",
+      "label": "Child (5 years and under)",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "compositionRules": [
+    {
+      "label": "At most 4 people per party",
+      "errorMsg": "You may have at most four (4) people in your party. Children 5 and under are not counted towards this limit.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "people"
+          },
+          "op": "leq",
+          "rhs": {
+            "type": "constant",
+            "value": 4
+          }
+        }
+      ]
+    },
+    {
+      "label": "At least 1 adult per party",
+      "errorMsg": "You must have at least one (1) adult per party.",
+      "if": [],
+      "then": [
+        {
+          "lhs": {
+            "type": "group",
+            "value": "adults"
+          },
+          "op": "geq",
+          "rhs": {
+            "type": "constant",
+            "value": 1
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Example: Camping party size breakdown for frontcountry campgrounds.
+The party size rules that apply to frontcountry are outlined in [this document](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf).
+
+```json
+{
+  "pk": "policy::party::102",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+  "policyType": "party",
+  "policyId": 102,
+  "identifier": 102,
   "policyIdVersion": 1,
   "displayName": "Standard Frontcountry Camping Party Policy",
   "description": "Defines party and equipment limits for frontcountry camping reservations. Parties must have at least 1 person over 16 years of age, no more than four people over 16 years of age, and a maximum of 8 total people including youths. Equipment limits include a maximum of 2 vehicles and various camping gear restrictions.",
