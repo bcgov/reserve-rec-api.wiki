@@ -862,9 +862,10 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
+|`compositionGroups`|[String]|List of party or equipment groups that can be used in `compositionRule` calculations|
 |`partyComposition`|PartyComposition|Ruleset governing valid party compositions|
 |`equipmentComposition`|PartyComposition|Ruleset governing valid equipment compositions|
-|`validCompositions`|[ValidComposition]|Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
+|`compositionRules`|[CompositionRules]|(future state) Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
 
 PartyComposition
 ```js
@@ -885,15 +886,165 @@ EquipmentComposition: {
   trailerOrRVOver32ft: PartyCategory,
   canoe: PartyCategory
 }
+
+CompositionGroups: [
+  "adult",                 // Groups all adults, even if some are seniors
+  "vehicle"                // Groups all vehicles
+]
 ```
 PartyCategory
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
-|`categoryId`|String|Identifier for the party category|
 |`label`|String|Label that will be used in form fields to identify this category field|
 |`subLabel`|String|Sub-label that will be used in form fields to identify this category field|
 |`description`|String|Public-facing descriptive text explaining the category|
-|`maxCount`|Number|Maximum number of units of this type|
+|`compositionGroup`|String|CompositionGroup, if it applies|
+|`min`|Number|Minimum number of units of this type|
+|`max`|Number|Maximum number of units of this type|
+
+CompositionRules: In a future state where the system handles frontcountry camping, there is a very specific allowable breakdown of party compositions involving the [number of adults to the number of children](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf) in a single party.
+
+CompositionRules have a `globalPartyMin` and `globalPartyMax` that enforce overall party sizes. In future cases, more flexible and intricate party composition rules may apply, so this data concept remains extensible for future cases.
+
+```js
+CompositionRules = {
+  globalPartyMin: Number,                 // Min party size
+  globalPartyMax: Number,                 // Max party size
+  validCompositions: [
+    {
+      "label": "Max 5 youths if there are 3 adults",                               // A human readable label for the rule
+      "failMsg": "You can have a maximum of 5 youths if you have 3 adults",        // A helpful error message that can be displayed in the event of a rule failing  
+      "if": [{
+        "field": "party.adult",
+        "op": "eq",
+        "value": 3
+      }],
+      "then": [{
+        "field": "party.youth",
+        "op": "lte",
+        "value": 5
+      }]
+    }
+  ]
+}
+```
+
+Note that the implication of `validComposition` is very complex and can likely be ignored for all cases until Frontcountry Camping is introduced. 
+
+Example: Camping party size breakdown for frontcountry campgrounds. The party sizerules that apply to frontcountry are outlined in [this document](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf).
+
+```json
+{
+  "pk": "policy::party::101",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+  "policyType": "party",
+  "policyId": 101,
+  "identifier": 101,
+  "policyIdVersion": 1,
+  "displayName": "Standard Frontcountry Camping Party Policy",
+  "description": "Defines party and equipment limits for frontcountry camping reservations. Parties must have at least 1 person over 16 years of age, no more than four people over 16 years of age, and a maximum of 8 total people including youths. Equipment limits include a maximum of 2 vehicles and various camping gear restrictions.",
+  "compositionGroups": [
+
+  "partyComposition": {
+    "adult": {
+      "label": "Adult (16+ years)",
+      "min": 1,
+      "max": 4
+    },
+    "youth": {
+      "label": "Youth (0-15 years)",
+      "min": 0,
+      "max": 7
+    }
+  },
+  "equipmentComposition": {
+    "vehicle": {
+      "label": "Vehicle",
+      "min": 0,
+      "max": 2
+    },
+    "tent": {
+      "label": "Tent",
+      "min": 0,
+      "max": 3
+    },
+    "camperVan": {
+      "label": "Camper Van",
+      "min": 0,
+      "max": 1
+    },
+    "vehicleWithTrailerSub18ft": {
+      "label": "Vehicle With Trailer (less than 18ft long)",
+      "min": 0,
+      "max": 1
+    },
+    "vehicleWithTrailerOrRVUpTo32ft": {
+      "label": "Vehicle With Trailer or RV (18ft to 32ft long)",
+      "description": "RVs may be towing",
+      "min": 0,
+      "max": 1
+    },
+    "vehicleWithTrailerOrRVOver32ft": {
+      "label": "Vehicle With Trailer or RV (over 32ft long)",
+      "min": 0,
+      "max": 1
+    },
+    "motorcycle": {
+      "label": "Motorcycle",
+      "min": 0,
+      "max": 4
+    }
+  },
+  "compositionRules": {
+    "globalPartyMin": 1,
+    "globalPartyMax": 8,
+    "validCompositions": [
+      {
+        "label": "At most one motorcycle per adult",
+        "errorMsg": "You can only have one motorcycle per adult in your party.",
+        "if": [
+          {
+            "field": "equipment.motorcycle",
+            "op": "gte",
+            "value": 1
+          }
+        ],
+        "then": [
+          {
+            "field": "equipment.motorcycle",
+            "op": "lte",
+            "ref": "party.adult"
+          }
+        ]
+      }
+    ]
+  }
+}
+``` 
+
+```js
+CompositionRules = {
+  globalMin: Number,                 // Min party size
+  globalMax: Number,                 // Max party size
+  validCompositions: [               // Rules that enforce party composition using logical statements
+   {
+     if: [{
+       field: String,
+       op: String,
+       value: Any
+     }],
+     then: [{
+       field: String,
+       op: String,
+       value: Any
+     }]
+   }
+ ]
+}
+```
+
 
 # Fee Policies
 
