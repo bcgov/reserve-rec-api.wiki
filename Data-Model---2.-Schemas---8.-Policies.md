@@ -891,7 +891,7 @@ CompositionRules: In a future state where the system handles frontcountry campin
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
 |`lhs`|Operand|Lefthand side expression|
-|`op`|String|Operator|
+|`op`|ComparisonOperator|Comparison operator|
 |`rhs`|Operand|Righthand side expression|
 
 #### Operand
@@ -900,8 +900,9 @@ CompositionRules: In a future state where the system handles frontcountry campin
 |`type`|String|Operand type: "constant", "category", or "group"|
 |`value`|Any|Operand value|
 
+#### ComparisonOperator
 ```js
-Operators = [
+comparisonOperators = [
  "eq",             // equal
  "neq",            // not equal
  "lt",             // less than
@@ -1240,10 +1241,79 @@ The party size rules that apply to frontcountry are outlined in [this document](
 ``` 
 # Fee Policies
 
-Fee policies govern what users pay and when fees apply.
+Fee policies govern what users pay based on what theyre doing, when theyre doing, what their party breakdown is, etc.
 
 They are composed from:
 - Financial Primitives — nightly fees, reservation fees, discounts
 - Interval Primitives — peak season pricing, discount periods
 - Anchor Primitives — typically arrival date for nightly fees
 
+#### FeePolicy
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`pk`|String|Partition key for the item. Always begins with `policy::<policyType>::<policyId>`. Groups all versions of the same policy.|
+|`sk`|String|Sort key uniquely identifying the item within the partition. For policies it is the `v<policyIdVersion>` or `latest`|
+|`schema`|String|Item datatype/schema. Will always be 'policy' for policies.|
+|`globalId`|String|UUID used for GSIs and cross‑collection lookups.|
+|`policyType`|String|[Type of policy](#policy-types)|
+|`policyId`|Number|Identifier uniquely distinguishing this particular policy from other policies of the same type|
+|`identifier`|Number|See `policyId`|
+|`policyIdVersion`|Number|Version of the policy this specific data item refers to|
+|`displayName`|String|Human‑readable name of the item.|
+|`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
+|`feeLedger`|[FeeLedgerEntry]|A list of the types of fees, discounts, and tax rates applicable in this policy|
+|`feeCalculationPlan`|[FeeStep]|A serialized array of steps, each of which incrementally changes the running fee calculation|
+
+#### FeeLedgerEntry
+A datatype describing a single fee structure. The fee structure can be a flat rate, a unitary amount, or a percentage.
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`id`|String|Identifier that uniquely identifies this entry in the fee ledger|
+|`label`|A human-readable name for the entry|
+|`type`|String|Entry type: 'flat', 'unit', 'percentage', 'tax'|
+|`amount`|Number|The value of the entry|
+
+#### LineItem
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`id`|String|Identifier that uniquely identifies this line item of the fee calculation plan|
+|`label`|String|A human-readable name of the line item|
+|`nonRefundable`|Boolean|Whether or not this line item is returnable|
+|`applicableTaxes`|[String]|A list of applicable tax rates|
+|`if`|[Expression]|Array of 'if' expressions, chained by AND|
+|`calc`|Calculation|A calculation that calculates the delta of this line item|
+|`negate`|Boolean|Whether or not to negate the calculation (multiply by -1), useful for discounts|
+|`refundRules`|[RefundRule]|How this line item will be refunded|
+
+#### Calculation
+A calculation is a special datatype that is an array with an odd-number of indices. Each odd-numbered index is a [`Operand` (calculation operand)](#operand) and each even-numbered index is an `ArithmeticOperator`. Starting from the first `Operand`, each pair of following `[ArithmeticOperator, Operand]` is applied in index order until the array has been fully traversed.
+
+#### ArithmeticOperator
+
+#### RefundRule
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`id`|String|Identifier that uniquely identifies this refund rule|
+|`label|String|Human-readable name for the rule|
+|`if`
+
+```js
+ArithmeticOperators = [
+  add,                     // add
+  sub,                     // subtract
+  mul,                     // multiply
+  div                      // divide
+]
+```
+
+```js
+TermTypes = [
+  constant,               // the term is a numerical constant
+  inventory,              // the term is the number of inventory units included in the booking
+  stepDelta,              // the term is the delta of the stepId provided
+  currentTotal,           // the term is the current running total     
+  subTotal,               // the term is what the subTotal was after the stepId provided was calculated
+  partyCategory,          // the term is the sum of units of the provided party category
+  partyGroup              // the term is the sum of units belonging to the provided party group
+]
+```
