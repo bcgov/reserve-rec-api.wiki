@@ -1317,3 +1317,48 @@ TermTypes = [
   partyGroup              // the term is the sum of units belonging to the provided party group
 ]
 ```
+
+## Charge Engine (forward evaluation)
+1. Resolve context
+Build a context object:
+- from booking, collect inventory and inventory attributes
+  - including asset attributes and any other special considerations
+- from booking and booking policy, collect temporal anchors and temporal windows
+  - eg: reservation time, arrival and departure dates, change/cancellation windows
+- from booking and party policy, collect party composition, including party categories and groups
+
+2. Evaluate line items
+For each `lineItem`:
+  1. Check `if` conditions
+    - if `false`, skip `lineItem
+  2. Evaluate `calc`
+    - Use `Calculation` operand/operator algorithm
+      - resolve operands
+      - apply operators left to right
+  3. Store a `lineDelta` in a working ledger
+    - record `amount`, `lineItemId`, `applicableTax` and other meta
+
+3. Compute tax subtotals
+For each `tax` `feeLedger` entry (eg `gst`, `pst`, `vat`...)
+  1. Sum all `lineDelta`s where `applicableTax` includes the `feeLedger entry
+  2. Store as `taxableSubtotal[<feeLedgerId>]`
+
+4. Evaluate tax `lineItems`
+For each `tax` `feeLedger` entry
+  1. Build a tax `lineItem` definition
+  2. Apply the tax with `lineItem` `calc`
+    - `calc` = `taxableSubtotal[<feeLedgerId>] x ledgerRef[<feeLedgerId>]`
+  3. Store a `lineDelta` for the tax item in the working ledger
+
+5. Working ledger is the charge *for that day*.
+The daily charge shows:
+  - an ordered list of `lineDeltas`, each with
+    - `lineItemId`
+    - `amount`
+    - `applicableTax`
+    - `meta`
+  - a total for the day (sum of all `lineDeltas`)
+
+6. Pass booking total to transaction module
+Transaction module will collect booking totals from multiple bookings in the same transaction and forward them as 
+
