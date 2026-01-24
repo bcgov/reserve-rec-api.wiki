@@ -1,5 +1,5 @@
 # Booking Policies
-Booking policies govern how inventory becomes available and how users claim it.
+Booking policies govern how inventory becomes available and how users can claim it.
 
 They are composed from:
 - Window Primitives — when reservations open and close
@@ -25,8 +25,10 @@ They are composed from:
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
 |`temporalWindows`|TemporalWindowSet|A collection of TemporalWindows used in the policy|
-|`minStay`|TemporalDuration|Minimum length of stay|
-|`maxStay`|TemporalDuration|Maximum length of stay|
+|`minDays`|Number|Minimum number of days that a booking must span|
+|`maxDays`|Number|Maximum number of days that a booking can span|
+|`minDailyInventory`|Number|Minimum number of inventory items that a booking must have|
+|`maxDailyInventory`|Number|Maximum number of inventory items that a booking can have|
 
 TemporalWindowSet: Contains a list of TemporalWindow items that are used in this policy. Each property is a semantic key for each window. Some windows are mandatory, others are optional. This design is scalable for future window category semantics.
 ```js
@@ -123,12 +125,10 @@ TemporalWindowSet: {
       }
     }
   },
-  "minStay": {
-    "days": 1
-  },
-  "maxStay": {
-    "days": 14
-  }
+  "minDays": 1,
+  "maxDays": 14,
+  "minDailyInventory": 1,
+  "maxDailyInventory": 10,
 }
 ```
 
@@ -298,12 +298,10 @@ TemporalWindowSet: {
       }
     }
   },
-  "minStay": {
-    "days": 1
-  },
-  "maxStay": {
-    "days": 14
-  }
+  "minDays": 1,
+  "maxDays": 14,
+  "minDailyInventory": 1,
+  "maxDailyInventory": 1,
 }
 ```
 
@@ -409,11 +407,9 @@ TemporalWindowSet: {
       }
     }
   },
-  "minStay": {
-    "days": 1
-  },
-  "maxStay": {
-    "days": 1
-  }
+  "minDays": 1,
+  "maxDays": 1,
+  "minDailyInventory": 1,
+  "maxDailyInventory": 4,
 }
 ```
