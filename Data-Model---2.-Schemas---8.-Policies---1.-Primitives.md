@@ -144,6 +144,8 @@ Window rules give the system deterministic control over time‑bounded actions. 
 
 ```js
 TemporalWindow {
+  id: String                 // Identifier
+  label: String              // Human-readable label
   open: WindowBoundary;      // opening time boundary
   close: WindowBoundary;     // closing time boundary
 }
@@ -158,7 +160,9 @@ WindowBoundary {
 
 Example: This TemporalWindow describes a time block from 7am on the day four months before the arrival date, to 11:59pm on the arrival date itself.
 ```json
-"temporalWindow": {
+"temporalWindow": [
+  "id": "discoverabilityWindow",
+  "label": Discoverability Window",
   "open": {
     "anchorRef": {
       "ref": "arrivalDate",
