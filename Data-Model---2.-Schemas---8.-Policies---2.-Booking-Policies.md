@@ -47,8 +47,10 @@ They are composed from:
   "defaultTimezone": "America/Vancouver",
   "isChangeable": false,
   "isCancellable": false,
-  "temporalWindows": {
-    "visibilityWindow": {
+  "temporalWindows": [
+    {
+      "id": "discoveryWindow",
+      "label": "Discovery Window",
       "open": {
         "anchorRef": {
           "ref": "fixedDate",
@@ -71,7 +73,9 @@ They are composed from:
         }
       }
     },
-    "reservationWindow": {
+    {
+      "id": "reservationWindow",
+      "label": "Reservation Window",      
       "open": {
         "anchorRef": {
           "ref": "arrivalDate""type": "direct",
@@ -94,7 +98,9 @@ They are composed from:
         }
       }
     },
-    "checkInWindow": {
+    {
+      "id": "checkInWindow",
+      "label": "Check-In Window",
       "open": {
         "anchorRef": {
           "ref": "arrivalDate",
@@ -112,7 +118,7 @@ They are composed from:
         }
       }
     }
-  },
+  ],
   "minDays": 1,
   "maxDays": 14,
   "minDailyInventory": 1,
@@ -136,8 +142,10 @@ They are composed from:
   "defaultTimezone": "America/Vancouver",
   "isChangeable": true,
   "isCancellable": true,
-  "temporalWindows": {
-    "visibilityWindow": {
+  "temporalWindows": [
+    {
+      "id": "discoveryWindow",
+      "label": "Discovery Window",
       "open": {
         "anchorRef": {
           "ref": "fixedDate",
@@ -160,7 +168,9 @@ They are composed from:
         }
       }
     },
-    "reservationWindow": {
+    {
+      "id": "reservationWindow",
+      "label": "Reservation Window",
       "open": {
         "anchorRef": {
           "type": "direct",
@@ -187,56 +197,59 @@ They are composed from:
           "hour": 20
         }
       }
-    }
-  },
-  "checkInWindow": {
-    "open": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate",
-        "anchorOffset": {
-          "hour": 13
-        }
-      }
     },
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "departureDate",
-        "anchorOffset": {
-          "hour": 11
-        }
-      }
-    }
-  },
-  "noShowWindow": {
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate",
-        "anchorOffset": {
-          "hour": 11
-        }
-      },
-      "duration": {
-        "days": 1
-      },
-      "direction": "after",
-      "timeOfDay": {
-        "hour": 11
-      }
-    }
-  },
-  "restrictedBookingWindow": {
-    "open": {
-      "anchorRef": {
-        "type": "derived",
-        "derivedFrom": {
-          "windowRef": "reservationWindow",
-          "method": "start"
+    {
+      "id": "checkInWindow",
+      "label": "Check-In Window",
+      "open": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate",
+          "anchorOffset": {
+            "hour": 13
+          }
         }
       },
       "close": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "departureDate",
+          "anchorOffset": {
+            "hour": 11
+          }
+        }
+      }
+    },
+    {
+      "id": "noShowWindow",
+      "label": "No-Show Window",
+      "open": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "beginningOfTime"
+        }
+      },
+      "close": {
+        "anchorRef": {
+          "type": "direct",
+          "ref": "arrivalDate",
+          "anchorOffset": {
+            "hour": 11
+          }
+        },
+        "duration": {
+          "days": 1
+        },
+        "direction": "after",
+        "timeOfDay": {
+          "hour": 11
+        }
+      }
+    },
+    {
+      "id": "restrictedBookingWindow",
+      "label": "Restricted Booking Window",
+      "open": {
         "anchorRef": {
           "type": "derived",
           "derivedFrom": {
@@ -244,52 +257,65 @@ They are composed from:
             "method": "start"
           }
         },
-        "duration": {
-          "hours": 24
-        },
-        "direction": "after"
+        "close": {
+          "anchorRef": {
+            "type": "derived",
+            "derivedFrom": {
+              "windowRef": "reservationWindow",
+              "method": "start"
+            }
+          },
+          "duration": {
+            "hours": 24
+          },
+          "direction": "after"
+        }
       }
-    }
-  },
-  "changeWindow": {
-    "open": {
-      "anchorRef": {
-        "ref": "beginningOfTime",
-        "type": "direct"
+    },
+    {
+      "id": "changeWindow",
+      "label": "Change Window",
+      "open": {
+        "anchorRef": {
+          "ref": "beginningOfTime",
+          "type": "direct"
+        },
+        "close": {
+          "anchorRef": {
+            "type": "direct",
+            "ref": "arrivalDate"
+          },
+          "duration": {
+            "days": 2
+          },
+          "direction": "before"
+        }
+      }
+    },
+    {
+      "id": "cancellationWindow",
+      "label": "Cancellation Window",
+      "open": {
+        "anchorRef": {
+          "ref": "beginningOfTime",
+          "type": "direct"
+        }
       },
       "close": {
         "anchorRef": {
           "type": "direct",
           "ref": "arrivalDate"
         },
-        "duration": {
-          "days": 2
-        },
-        "direction": "before"
+        "timeOfDay": {
+          "hour": 20
+        }
       }
     }
-  },
-  "cancellationWindow": {
-    "open": {
-      "anchorRef": {
-        "ref": "beginningOfTime",
-        "type": "direct"
-      }
-    },
-    "close": {
-      "anchorRef": {
-        "type": "direct",
-        "ref": "arrivalDate"
-      },
-      "timeOfDay": {
-        "hour": 20
-      }
-    }
-  },
+  ],
   "minDays": 1,
   "maxDays": 14,
   "minDailyInventory": 1,
-  "maxDailyInventory": 1,
+  "maxDailyInventory": 1
 }
 ```
 
@@ -309,8 +335,10 @@ They are composed from:
   "defaultTimezone": "America/Vancouver",
   "isChangeable": false,
   "isCancellable": true,
-  "temporalWindows": {
-    "visibilityWindow": {
+  "temporalWindows": [
+    {
+      "id": "discoveryWindow",
+      "label": "Discovery Window",
       "open": {
         "anchorRef": {
           "ref": "fixedDate",
@@ -333,7 +361,9 @@ They are composed from:
         }
       }
     },
-    "reservationWindow": {
+    {
+      "id": "reservationWindow",
+      "label": "Reservation Window",
       "open": {
         "anchorRef": {
           "ref": "arrivalDate",
@@ -357,7 +387,9 @@ They are composed from:
         }
       }
     },
-    "checkInWindow": {
+    {
+      "id": "checkInWindow",
+      "label": "Check-In Window",
       "open": {
         "anchorRef": {
           "ref": "arrivalDate",
@@ -377,7 +409,9 @@ They are composed from:
         }
       }
     },
-    "cancellationWindow": {
+    {
+      "id": "cancellationWindow",
+      "label": "Cancellation Window",
       "open": {
         "anchorRef": {
           "ref": "beginningOfTime",
@@ -394,10 +428,10 @@ They are composed from:
         }
       }
     }
-  },
+  ],
   "minDays": 1,
   "maxDays": 1,
   "minDailyInventory": 1,
-  "maxDailyInventory": 4,
+  "maxDailyInventory": 4
 }
 ```
