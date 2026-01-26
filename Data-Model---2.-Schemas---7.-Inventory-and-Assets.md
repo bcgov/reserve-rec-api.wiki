@@ -58,7 +58,6 @@ This matches user expectations: campers do not want to switch campsites mid-stay
 
 <img width="821" height="1019" alt="fixed_inventory" src="https://github.com/user-attachments/assets/c014ec03-f8ff-44f2-abf5-088a0dcf4d66" />
 
-
 ### Flex inventory
 
 Flex inventory refers to inventory that is not tied to a specific asset. The system only needs to ensure that *any asset* (capacity) exists on each date of the user's stay.
@@ -72,7 +71,6 @@ A unit of capacity still counts as an [asset](#asset), but a flexible, non-physi
 
 <img width="721" height="791" alt="flex_inventory" src="https://github.com/user-attachments/assets/92b953ea-4697-48e0-bec3-0c5918a14436" />
 
-
 #### Backcountry Reservations Example
 A counterintuitive, but important case:
 * Backcountry reservations allocate tentpads for campers, but importantly, do NOT assign specific tentpads to specific campers.
@@ -84,7 +82,7 @@ If the system manages capacity the same way trail capacity is managed, then the 
 
 <img width="821" height="754" alt="backcountry_reservation_case" src="https://github.com/user-attachments/assets/3a44edd2-709a-4bc6-b740-504983d9d2f5" />
 
-## Seeding Inventory
+## Inventory Lifecycle
 
 Inventory is the most granular unit of an offering, and therefore provides the clearest, most accurate representation of its *availability*. Any availability check, whether for a single date or an entire season, ultimately depends on the state of the underlying inventory. But before the system can report availability, the inventory must already exist. This raises an important question: when and how does inventory come into existence?
 
@@ -95,6 +93,92 @@ Ideally, this generation occurs well before the public begins browsing or reserv
 However, generating too far into the future introduces its own risks. The farther ahead inventory is created, the more likely it is that operational details will change, requiring reconfiguration and reseeding. This can be complex and costly, especially if the product is already active and has existing bookings.
 
 Products should also define sensible default behaviours for cases where the system cannot locate related inventory, ensuring predictable and user‑friendly outcomes.
+
+Inventory acts as the allocation state machine for the system. The states that inventory can occupy are:
+
+- [Seeding](#seeding)
+- [Discovery & Alignment](#discovery-and-alignment)
+- [Commitment](#commitment)
+- [Retirement](#retirement)
+
+Inventory cannot occupy more than one of these states at once, and has very strict transition options between states. 
+
+<img width="952" height="355" alt="inventory-life-cycle" src="https://github.com/user-attachments/assets/804fc08c-1e47-4b87-b7b4-31524440913d" />
+
+### Seeding
+
+Inventory is generated from Product & ProductDate rules. This is where the system answers:
+
+- Does inventory exist on this date?
+- How many units of inventory exist?
+- What type of inventory is it (fixed/flex)?
+- What are its governing rules?
+- What its its availability window? Reservability window? Other temporal windows?
+
+Key characteristics of the **seeding** stage are:
+
+- Inventory is *not yet discoverable*
+- Inventory is *not yet claimable*
+- Inventory is *purely structural*
+
+Seeding adds Inventory to the database.
+
+### Discovery and Alignment
+
+Inventory exists as an *availability state machine*. This is where:
+
+- Users can search for Inventory
+- Users can see Inventory in search results (if discovery rules allow)
+- Users can attempt to claim it
+- Users can hold/softlock the inventory
+
+Key characteristics of the **discovery and alignment** stage are:
+
+- Inventory is *discoverable*
+- Inventory is *claimable*
+- Holds can be placed on *inventory*
+- Claims are not *finalized*
+
+### Commitment
+
+Inventory has been claimed and transactions have been completed. The inventory is now part of a complete booking. This is where:
+
+- Inventory is no longer available
+- The booking owns the inventory, and the user owns the booking
+- Inventory will remain part of the booking forever unless it is returned.
+
+Key characteristics of the **commitment** stage are:
+
+- Inventory *cannot* be reallocated from this stage
+- The user is the only entity that can remove inventory from this stage
+- Inventory is not discoverable or claimable
+- Inventory is not subject to any reseeding logic if the underlying policies change.
+
+Inventory has now become a binding element of the transaction, and cannot be changed by the system.
+
+### Retirement
+
+Inventory is no longer useable, allocatable, or discoverable. This is the terminal stage of the lifecycle, and it is where:
+
+- The inventory service date has passed
+- The governing rules no longer allow this inventory to exist
+- A reseed invalidated the inventory
+- Inventory was returned after a reseed and cannot return to the discovery and alignment stage.
+- Inventory can never be removed from this stage.
+
+Key characteristics of the **Retirement** stage are:
+
+- Inventory cannot be discovered, reallocated, or claimed
+- Inventory is immutable in this stage
+- Inventory is retained for audit/history
+
+### Reseeding
+
+Sometimes the governing structure of a Product changes after Inventory has been initially seeded. When this happens, existing product inventory in the **Discovery and Alignment** stage moves directly to **Retirement**, and reseed should occur to replenish the database with the correct inventory. This keeps inventory immutable and is a safe and predictable mechanism to enable governance changes.
+
+### Returns/Cancellations
+
+In the event a user wants to return inventory they have committed to, the system will have to validate whether or not a return is allowed. If it is allowed, inventory should move from the **Commitment** stage back to the **Discovery and Alignment** stage. However, the inventory being returned must have been created as part of the same seeding process that created all the inventory currently in the Discovery and Alignment stage. If a reseed occurred while the inventory was in the Commitment stage, it cannot be guaranteed that the inventory is still valid, and it must go straight to **Retirement**. Only if no reseeding occurred may inventory return to the Discovery and Alignment stage. 
 
 ## Present vs Available
 
