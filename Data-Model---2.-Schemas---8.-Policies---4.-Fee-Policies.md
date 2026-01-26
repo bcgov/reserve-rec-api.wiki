@@ -123,6 +123,13 @@ The daily charge shows:
     - `meta`
   - a total for the day (sum of all `lineDeltas`)
 
-### 6. Pass booking total to transaction module
+### 6. The sum of daily working ledgers is the total booking cost
+
+- Fee breakdown is evaluated per-day
+- Each day is comprised of `lineItems`
+- Each day has a daily subtotal
+- The booking total is the sum of the daily subtotals
+
+### 7. The sum of booking costs is the total transaction cost
 
 Transaction module will collect booking totals from multiple bookings in the same transaction and forward them as 
