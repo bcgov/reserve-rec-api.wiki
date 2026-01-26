@@ -176,6 +176,8 @@ Key characteristics of the **Retirement** stage are:
 
 Sometimes the governing structure of a Product changes after Inventory has been initially seeded. When this happens, existing product inventory in the **Discovery and Alignment** stage moves directly to **Retirement**, and reseed should occur to replenish the database with the correct inventory. This keeps inventory immutable and is a safe and predictable mechanism to enable governance changes.
 
+Held inventory that has not been finalized in a transaction is still part of the discovery and alignment stage and therefore subject to being invalidated while in someone's cart if the underlying policies change during the users checkout.
+
 ### Returns/Cancellations
 
 In the event a user wants to return inventory they have committed to, the system will have to validate whether or not a return is allowed. If it is allowed, inventory should move from the **Commitment** stage back to the **Discovery and Alignment** stage. However, the inventory being returned must have been created as part of the same seeding process that created all the inventory currently in the Discovery and Alignment stage. If a reseed occurred while the inventory was in the Commitment stage, it cannot be guaranteed that the inventory is still valid, and it must go straight to **Retirement**. Only if no reseeding occurred may inventory return to the Discovery and Alignment stage. 
