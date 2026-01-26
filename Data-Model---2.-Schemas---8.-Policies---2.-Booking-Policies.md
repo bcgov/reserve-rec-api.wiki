@@ -24,24 +24,12 @@ They are composed from:
 |`defaultTimezone`|String|IANA string of the default timezone that will be applied if not overridden at the product level|
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
-|`temporalWindows`|TemporalWindowSet|A collection of TemporalWindows used in the policy|
+|`temporalWindows`|[TemporalWindow]|A collection of TemporalWindows used in the policy|
 |`minDays`|Number|Minimum number of days that a booking must span|
 |`maxDays`|Number|Maximum number of days that a booking can span|
 |`minDailyInventory`|Number|Minimum number of inventory items that a booking must have|
 |`maxDailyInventory`|Number|Maximum number of inventory items that a booking can have|
 
-TemporalWindowSet: Contains a list of TemporalWindow items that are used in this policy. Each property is a semantic key for each window. Some windows are mandatory, others are optional. This design is scalable for future window category semantics.
-```js
-TemporalWindowSet: {
-  "visibility": TemporalWindow,                // Visibility window for products using this policy
-  "reservation": TemporalWindow,               // Reservation window for products using this policy
-  "change": TemporalWindow,                    // Change window for products using this policy
-  "cancellation": TemporalWindow,              // Cancellation window for products using this policy
-  "checkIn": TemporalWindow,                   // Check-in/check-out window for products using this policy
-  "noShow": TemporalWindow,                    // No-show window for products using this policy
-  "restrictedBooking": TemporalWindow,         // Restriced booking window for products using this policy
-  "customWindow": TemporalWindow               // Example custom window
-}
 ```
 ### Example: Backcountry Registrations
 ```json
