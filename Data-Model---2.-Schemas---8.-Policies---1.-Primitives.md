@@ -17,28 +17,63 @@ Each primitive is small and self‑contained, but together they can express the 
 
 ## Temporal Anchor Primitive
 
-The date or time that temporal calculations are relative to.
+The date or timestamp that temporal calculations can use as reference points.
 
 Examples:
-- Arrival Date (00:00 local time)
-- Departure Date (00:00 local time)
+- Arrival Date
+- Departure Date
 - Reservation Date
 - Fixed calendar datetimes (e.g., “Jan 17 at 08:00”)
 
-Anchor rules should resolve to a single ISO 8601 timestamp (when combined with the appropriate timezone). They ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
+Anchors should resolve to either a calendar date (YYYY-MM-DD) or a single ISO 8601 timestamp (when supplied a time-of-day offset and  combined with the appropriate timezone). They ensure that booking windows, change windows, and fee calculations behave consistently—even across daylight savings transitions.
 
+### Evaluation procedure
+1. Resolve the initial calendar date
+
+The anchor begins by looking at the `anchorRef` property. This must reference a temporal anchor from the `refStore`. The `anchorRef` resolves to a calendar date known as the `initialDate`. If the reference is a timestamp, the calendar date is chopped from the timestamp:
+
+> `2026-01-27T14:58:03-08:00` becomes 2026-01-27
+
+If `anchorRef` cannot be resolved because the value in `refStore` does not exist, the resolution is skipped (see [reference primitive dependency loops](#reference-primitive).
+
+If there are no other fields in the anchor, the anchor is resolved as a calendar date (`initialDate`) and stored.
+
+2. Apply initial time of day offset
+
+If the anchor contains an `initTimeOfDay` field, apply the time of day offset to the `initialDate`, resulting in an `initialDateTime`.
+
+If there are no other fields in the anchor, the anchor is resolved as an ISO 8601 timestamp (`initialDateTime`) and stored.
+
+3. Apply the duration in the temporal direction
+
+If the anchor contains a `duration` and a `direction`, apply the duration to the `initialDate` (or `initialDateTime`, though an initial time of day offset is usually unnecessary when a duration is applied) in the temporal direction of `direction`. The resulting calendar date is the `finalDate`. If the reference is a timestamp, the calendar date is chopped from the timestamp.
+
+If there is no `finalTimeOfDay` field in the anchor, the anchor is resolved as calendar date (`finalDate`) and stored.
+
+4. Apply final time of day offset
+
+If the anchor contains a `finalTimeOfDay` field, apply the time of day offset to the `finalDate`, resulting in a `finalDateTime`.
+
+The anchor (`finalDateTime`) is resolved as an ISO 8601 timestamp and stored.
+
+### Temporal Anchor
 Property|Type|Description  
 -- | -- |  --
-anchorRef| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted. Resolves to ISO 8601 timestamp. | 
-anchorOffset | string | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
-fixedDate | string | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
+`anchorRef`| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted.| 
+`initTimeOfDay` |Time| Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
+`duration`|TemporalDuration|The duration to apply to the `initialDate` to get `initialDateTime`|
+`direction`|String|`"before" | "after"`|
+`finalTimeOfDay`|Time| Time-of-day offset applied to the `finalDate` to get a `finalDateTime`|
 
-### AnchorRef
-Property|Type|Description  
--- | -- | --
-type|"fixed | ref | derived"|Anchor is either a fixed date, a value from a reference primitive, or derived from another | 
-ref| ReferencePrimitive |If `type` = direct, the reference to the direct value taken from the booking request|
-derivedFrom| ReferencePrimitive | If `type` = 'derived, the anchor is derived from another value|
+### Time
+```js
+TimeOfDay = {
+  "hour": number,      // hour of day (0-23)
+  "minute?:" number,   // minute of hour (0-59)
+  "second?:" number    // second of minute (0-59)
+}
+```
+
 
 ```js
 // Below are some possible ReferencePrimitive points for `ref`. Except for `fixedDate`, 
@@ -58,10 +93,7 @@ TemporalAnchorEnum: {
 Example: 
 ```json
 "temporalAnchor": {
-   "anchorRef": {
-     "type": "direct",
-     "ref": "arrivalDate"
-   }
+   "anchorRef": 'arrivalDate',
    "anchorOffset": {
       "hours": 7
    }
@@ -293,6 +325,7 @@ A reference primitive is a lightweight lookup that retrieves the value of a prev
 |---------------------|---------------------|-----------------|
 |`id`|String|Reference identifier|
 |`label`|String|Human readable label of the reference|
+|`type`|String|Reference data type|
 |`value`|Any|The value of the reference|
 
 During booking evaluation, reference primitives are recorded in a lookup store called `refStore`. This way, they can be made available for other primitives, even across policies, so the whole booking maintains the same context.
