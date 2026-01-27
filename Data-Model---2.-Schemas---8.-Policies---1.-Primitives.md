@@ -56,6 +56,13 @@ If the anchor contains a `finalTimeOfDay` field, apply the time of day offset to
 
 The anchor (`finalDateTime`) is resolved as an ISO 8601 timestamp and stored.
 
+The order of operations is important when calculating temporal windows, so as to make the result deterministic.
+
+This order is crucial to avoid temporal nondeterminism:
+- Applying `finalInstant` time-of-day calculation before duration math can cause the result to shift by 1 hour over daylight savings transitions.
+- Performing duration math in UTC may not respect daylight savings transitions in certain timezones. 
+- All calculations must occur in the same timezone.
+
 ### Temporal Anchor
 Property|Type|Description  
 -- | -- |  --
@@ -76,17 +83,16 @@ TimeOfDay = {
 
 
 ```js
-// Below are some possible ReferencePrimitive points for `ref`. Except for `fixedDate`, 
+// Below are some possible ReferencePrimitive points for `anchorRrf`.
 TemporalAnchorEnum: {
-   "arrivalDate",         // The date of visitor arrival
-   "departureDate",       // The date of visitor departure
-   "reservationDate",     // The date the reservation is made
-   "fixedDate",           // An independent calendar date
-   "rangeStart",          // Product's `rangeStart` value
-   "rangeEnd",            // Product's `rangeEnd` value
-   "derived",             // Anchor is derived from another TemporalWindow
-   "beginningOfTime",     // Anchor is the start of the Unix epoch, to be used for 'early as possible' cases - 1970-01-01T00:00:00Z
-   "endOfTime"            // Anchor is the end of ISO 8601 time representation, to be used for 'late as possible' cases - 9999-12-31T23:59:59Z
+   "anchor.arrivalDate",         // The date of visitor arrival
+   "anchor.departureDate",       // The date of visitor departure
+   "anchor.reservationDate",     // The date the reservation is made
+   "anchor.fixedDate",           // An independent calendar date
+   "anchor.rangeStart",          // Product's `rangeStart` value
+   "anchor.rangeEnd",            // Product's `rangeEnd` value
+   "anchor.beginningOfTime",     // Anchor is the start of the Unix epoch, to be used for 'early as possible' cases - 1970-01-01T00:00:00Z
+   "anchor.endOfTime"            // Anchor is the end of ISO 8601 time representation, to be used for 'late as possible' cases - 9999-12-31T23:59:59Z
 }
 ```
 
@@ -94,21 +100,8 @@ Example:
 ```json
 "temporalAnchor": {
    "anchorRef": 'arrivalDate',
-   "anchorOffset": {
-      "hours": 7
-   }
-}
-```
-Some `anchorRef` values may need to be derived from calculated temporal windows - there may be a need to provide methods for determining an anchor that is calculated in reference to another anchor. 
-
-For example, some frontcountry camping offerings enforce a **Restricted Booking Window** where a rolling window is used to make inventory progressively available. The Restricted Booking Window is a duration (often 1 day) calculated in reference to the first day the reservation became available. Bookings made within the Restricted Booking Window cannot be changed or cancelled. 
-
-Example:
-```json
-"restrictedBookingWindowStart": {
-   "anchorRef": {
-     "type": "derived",
-     "derivedFrom": "temporalWindows.reservationWindow.open"
+   "initTimeOfDay": {
+      "hour": 7
    }
 }
 ```
@@ -140,7 +133,7 @@ TemporalDuration {
 ```
 - All fields are optional, but at least one must be provided.
 - All values must be non‑negative integers.
-- Durations are not normalized (e.g., { months: 4 } stays as 4 months).
+- Durations are not normalized (e.g., { months: 4 } stays as 4 months, not 120 days).
 
 Example:
 ```json
@@ -150,28 +143,21 @@ Example:
 ```
 ## Temporal Window Primitive
 
-When an action is allowed or disallowed. They are typically comprised of a pair of temporal duration primitives and a temporal anchor primitives, one for 'open', the other for 'close'.
+When an action is allowed or disallowed. They are typically comprised of a pair of temporal anchor primitives, one for 'open', the other for 'close'.
 
 Examples:
 - When reservations open and close
 - When changes/cancellations are permitted
 - When peak pricing or discounts apply
 
-Window rules give the system deterministic control over time‑bounded actions. They are always evaluated relative to a temporal anchor (e.g., arrival date at 00:00, a fixed calendar date, or a local wall‑clock time).
+Window rules give the system deterministic control over time‑bounded actions.
 
 ```js
 TemporalWindow {
   id: String                 // Identifier
   label: String              // Human-readable label
-  open: WindowBoundary;      // opening time boundary
-  close: WindowBoundary;     // closing time boundary
-}
-
-WindowBoundary {
-  anchor: TemporalAnchor;         // required — reference point for boundary
-  duration?: TemporalDuration;      // optional — how far before/after the anchor
-  direction?: "before" | "after"; // required if offset is present
-  timeOfDay?: LocalTime;          // optional — overrides anchor.offset for this boundary
+  open: TemporalAnchor;      // opening time boundary
+  close: TemporalAnchor;     // closing time boundary
 }
 ```
 
@@ -181,32 +167,18 @@ Example: This TemporalWindow describes a time block from 7am on the day four mon
   "id": "discoverabilityWindow",
   "label": "Discoverability Window",
   "open": {
-    "anchorRef": {
-      "ref": "arrivalDate",
-      "type": "direct"
-    },
-    "offset": { "months": 4 },
+    "anchorRef": "arrivalDate",
+    "duration": { "months": 4 },
     "direction": "before",
-    "timeOfDay": { "hour": 7, "minute": 0 }
+    "finalTimeOfDay": { "hour": 7 }
   },
   "close": {
-    "anchorRef": {
-      "ref": "arrivalDate",
-      "type": "direct"
-    },
-    "timeOfDay": { "hour": 23, "minute": 59 }
+    "anchorRef": "arrivalDate",
+    "initTimeOfDay": { "hour": 23, "minute": 59 }
   }
 }
 ```
-The order of operations is important when calculating temporal windows, so as to make the result deterministic.
-1. Calculate the ISO 8601 timestamp of the `anchor` instant, including anchor offsets and timezones, resulting in an `initialInstant`
-2. Perform the duration math on `initialInstant`: Apply the `offset` the appropriate `direction`, resulting in an `intermediateInstant`.
-3. Apply `timeOfDay` offset to 00:00 on the calendar day of the resulting `intermediateInstant` calculated in 2), respecting timezones, resulting in a `finalInstant`  
 
-This order is crucial to avoid temporal nondeterminism:
-- Applying `finalInstant` time-of-day calculation before duration math can cause the result to shift by 1 hour over daylight savings transitions.
-- Performing duration math in UTC may not respect daylight savings transitions in certain timezones. 
-- All calculations must occur in the same timezone.
 
 ## Interval Primitive
 
