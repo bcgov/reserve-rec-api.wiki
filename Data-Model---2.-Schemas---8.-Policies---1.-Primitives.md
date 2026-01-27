@@ -163,7 +163,7 @@ Example: This TemporalWindow describes a time block from 7am on the day four mon
 ```json
 "temporalWindow": [
   "id": "discoverabilityWindow",
-  "label": Discoverability Window",
+  "label": "Discoverability Window",
   "open": {
     "anchorRef": {
       "ref": "arrivalDate",
