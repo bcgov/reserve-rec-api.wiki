@@ -152,7 +152,7 @@ TemporalWindow {
 
 WindowBoundary {
   anchor: TemporalAnchor;         // required — reference point for boundary
-  offset?: TemporalDuration;      // optional — how far before/after the anchor
+  duration?: TemporalDuration;      // optional — how far before/after the anchor
   direction?: "before" | "after"; // required if offset is present
   timeOfDay?: LocalTime;          // optional — overrides anchor.offset for this boundary
 }
