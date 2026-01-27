@@ -1,13 +1,8 @@
 # Booking Policies
-Booking policies govern how inventory becomes available and how users can claim it.
+Booking policies simultaneously govern two major system behaviours:
 
-They are composed from:
-- Window Primitives — when reservations open and close
-- Anchor Primitives — typically the arrival date at 00:00 local time
-- Duration Primitives — minimum/maximum stay length
-- Interval Primitives — holiday weekends or special‑event blocks
-- Action Primitives — whether booking is allowed
-- Operational Times — check‑in, check‑out, no‑show timing
+- how inventory becomes available
+- how users can claim inventory.
 
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
@@ -24,11 +19,21 @@ They are composed from:
 |`defaultTimezone`|String|IANA string of the default timezone that will be applied if not overridden at the product level|
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
+|`anchorRefs`|[ReferencePrimitive]|A collection of temporal anchor Reference Primitives that will be used in the policy|
 |`temporalWindows`|[TemporalWindow]|A collection of TemporalWindows used in the policy|
 |`minDays`|Number|Minimum number of days that a booking must span|
 |`maxDays`|Number|Maximum number of days that a booking can span|
-|`minDailyInventory`|Number|Minimum number of inventory items that a booking must have|
-|`maxDailyInventory`|Number|Maximum number of inventory items that a booking can have|
+|`minDailyInventory`|Number|Minimum number of inventory items that a booking must have per day|
+|`maxDailyInventory`|Number|Maximum number of inventory items that a booking can have per day|
+
+When a user successfully requests and holds inventory, a booking is started and the following references can be resolved and added to the `refStore`:
+- `user` - the requesting user and all relevant references
+- `arrivalDate` and `departureDate` - the arrival and departure calendar dates the user is requesting. If the request is for one day, the arrival and departure dates are the same.
+- `reservationDate` - the timestamp of the instant the reservation was made
+
+As a booking policy is evaluated, the following properties will be added to the `refStore`:
+- all reference primitives from `anchorRefs` can be added to `refStore.anchors`.
+- all temporal windows from `temporalWindows` can be added to `refStore.windows`. Each window generates two temporal anchor references: `refStore.windows.<windowId>.open` and `refStore.windows.<windowId>.close`.
 
 ```
 ### Example: Backcountry Registrations
