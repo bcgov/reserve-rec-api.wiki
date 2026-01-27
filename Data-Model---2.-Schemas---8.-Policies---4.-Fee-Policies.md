@@ -132,4 +132,156 @@ The daily charge shows:
 
 ### 7. The sum of booking costs is the total transaction cost
 
-Transaction module will collect booking totals from multiple bookings in the same transaction and forward them as 
+Transaction module will collect booking totals from multiple bookings in the same transaction and forward them.
+
+```json
+{
+  "pk": "policy::fee::101",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "sadf432e-43we-a4df-234dfg2345df",
+  "policyType": "fee",
+  "policyId": 101,
+  "identifier": 101,
+  "policyIdVersion": 1,
+  "displayName": "Standard Day Use Trail Fee Policy",
+  "description": "Defines fees for standard trail use.",
+  "feeLedger": [
+    {
+      "id": "adultFee",
+      "label": "Adult Trail Fee",
+      "type": "unit",
+      "amount": 10.00
+    },
+    {
+      "id": "youthFee",
+      "label": "Youth Trail Fee",
+      "type": "unit",
+      "amount": 5.00
+    },
+    {
+      "id": "seniorDiscount",
+      "label": "Senior Discount",
+      "type": "percentage",
+      "amount": 0.5
+    },
+    {
+      "id": "transactionFee",
+      "label": "Transaction Fee",
+      "type": "flat",
+      "amount": 6.50
+    }
+  ],
+  "lineItems": [
+    {
+      "id": "adultCostLine",
+      "label": "Adult total cost",
+      "if": [
+        {
+          "lhs": {
+            "type": "partyGroup",
+            "value": "adult"
+          },
+          "op": "gt",
+          "rhs": {
+            "type": "constant",
+            "value": 0
+          }
+        }
+      ],
+      "calc": [
+        {
+          "type": "partyGroup",
+          "value": "adult"
+        },
+        {
+          "op": "mul"
+        },
+        {
+          "type": "ledgerRef",
+          "value": "adultFee"
+        }
+      ]
+    },
+    {
+      "id": "seniorDiscountLine",
+      "label": "Senior discount",
+      "negate": true,
+      "if": [
+        {
+          "lhs": {
+            "type": "partyCategory",
+            "value": "senior"
+          },
+          "op": "gt",
+          "rhs": {
+            "type": "constant",
+            "value": 0
+          }
+        }
+      ],
+      "calc": [
+        {
+          "type": "partyGroup",
+          "value": "senior"
+        },
+        {
+          "op": "mul"
+        },
+        {
+          "type": "ledgerRef",
+          "value": "adultFee"
+        },
+        {
+          "op": "mul"
+        },
+        {
+          "type": "ledgerRef",
+          "value": "seniorDiscount"
+        }
+      ]
+    },
+    {
+      "id": "youthCostLine",
+      "label": "Youth total cost",
+      "if": [
+        {
+          "lhs": {
+            "type": "partyCategory",
+            "value": "youth"
+          },
+          "op": "gt",
+          "rhs": {
+            "type": "constant",
+            "value": 0
+          }
+        }
+      ],
+      "calc": [
+        {
+          "type": "partyGroup",
+          "value": "youth"
+        },
+        {
+          "op": "mul"
+        },
+        {
+          "type": "ledgerRef",
+          "value": "youthFee"
+        }
+      ]
+    },
+    {
+      "id": "transactionFeeLine",
+      "label": "Transaction Fee",
+      "if": [],
+      "calc": [
+        {
+          "type": "ledgerRef",
+          "value": "transactionFee"
+        }
+      ]
+    }
+  ]
+}
+```
