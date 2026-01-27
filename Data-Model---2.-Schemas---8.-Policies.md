@@ -24,6 +24,28 @@ Policies allow the system to express governance rules in a consistent, maintaina
 
 Policies are the backbone of the system's governance model.
 
+## Policy Design Philosophy
+
+The policy language is intentionally small, compositional, and domain‑aligned. Its purpose is not to become a general‑purpose programming language, but to provide a precise, deterministic vocabulary for expressing reservation rules, fee logic, and operational constraints. Every primitive exists to make real policies easier to express, easier to audit, and harder to misinterpret.
+
+The following principles guide the design of the DSL:
+
+### Minimalism over expressiveness
+
+The language includes only the primitives required to model real reservation policies. Features that add conceptual weight without solving a domain problem are excluded. 
+
+### Compositional building blocks
+
+Policies are comprised of primitives. Each primitive is small and focused. More complex rules emerge by composing primitives rather than introducing special‑case operators or nested logic structures.
+
+### Determinism and auditability
+
+Every expression must evaluate deterministically. There are no side effects, no hidden state, and no ambiguous operators.
+
+###  Future‑proof, but not speculative
+
+New primitives are added only when a real policy requires them. The language evolves in response to operational needs, not hypothetical scenarios.
+
 ## Shared Policy Concepts
 Every policy has:
 - a policy type (booking, change, party, fee)
@@ -53,29 +75,11 @@ This makes runtime evaluation simple and predictable.
 Policies are comprised of primitives to break down complex rulesets into more simple, deterministic building blocks. View primitives [here](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies---1.-Primitives).
 
 # Policy Types
-The system defines four core policy types:
+The system defines these core policy types:
 - [Booking Policy](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies---2.-Booking-Policies) — when users can book,  and how stays are structured
 - [Party Policy](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies---3.-Party-Policies) — who can participate and how groups are structured
 - [Fee Policy](https://github.com/bcgov/reserve-rec-api/wiki/Data-Model---2.-Schemas---8.-Policies---4.-Fee-Policies) — what users pay and how charges are calculated
 
-Each type has its own schema and composition of primitives, described in their own respective section.
-
-## Booking Policies
-
-
-
-# Change Policies
-
-Change policies govern how reservations can be modified or cancelled.
-
-They are composed from:
-- Window Primitives — when changes/cancellations are allowed
-- Anchor Primitives — usually arrival or departure date
-- Duration Primitives — notice periods, penalty thresholds
-- Interval Primitives — blackout periods
-- Eligibility Primitives — which bookings or users qualify
-- Financial Primitives — change fees, penalties, forfeitures
-- Action Primitives — whether changes/cancellations are allowed
 
 
 
