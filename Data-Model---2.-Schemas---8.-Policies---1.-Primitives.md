@@ -29,18 +29,19 @@ Anchor rules should resolve to a single ISO 8601 timestamp (when combined with t
 
 Property|Type|Description  
 -- | -- |  --
-anchorRef| AnchorRef | The reference point used for time calculations. Determines how windows and durations are interpreted | 
+anchorRef| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted. Resolves to ISO 8601 timestamp. | 
 anchorOffset | string | Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
 fixedDate | string | Calendar date to be used as anchor if `anchorRef` = "fixedDate"|
 
 ### AnchorRef
 Property|Type|Description  
 -- | -- | --
-type|"direct" or "derived|Anchor is either a direct value taken from the booking request or derived from one of those values| 
-ref| TemporalAnchorEnum |If `type` = direct, the reference to the direct value taken from the booking request|
-derivedFrom| DerivedAnchorRef| If `type` = 'derived, the anchor is derived from another value,  reference and calculation method are provided|
+type|"fixed | ref | derived"|Anchor is either a fixed date, a value from a reference primitive, or derived from another | 
+ref| ReferencePrimitive |If `type` = direct, the reference to the direct value taken from the booking request|
+derivedFrom| ReferencePrimitive | If `type` = 'derived, the anchor is derived from another value|
 
 ```js
+// Below are some possible ReferencePrimitive points for `ref`. Except for `fixedDate`, 
 TemporalAnchorEnum: {
    "arrivalDate",         // The date of visitor arrival
    "departureDate",       // The date of visitor departure
@@ -70,29 +71,12 @@ Some `anchorRef` values may need to be derived from calculated temporal windows 
 
 For example, some frontcountry camping offerings enforce a **Restricted Booking Window** where a rolling window is used to make inventory progressively available. The Restricted Booking Window is a duration (often 1 day) calculated in reference to the first day the reservation became available. Bookings made within the Restricted Booking Window cannot be changed or cancelled. 
 
-### DerivedAnchorRef
-
-Property|Type|Description  
--- | -- | --
-windowRef| string |Reference of the temporal window to use in the anchor derivation calculation| 
-method|DerivedAnchorRefMethod  | Method to be used to calculate an anchor from a temporal window|
-
-```js
-"DerivedAnchorRefMethod": [
-  "start",                     // Window open (first day of window)
-  "end"                        // Window close (last day of window)
-]
-```
-
 Example:
 ```json
 "restrictedBookingWindowStart": {
    "anchorRef": {
      "type": "derived",
-     "derivedFrom": {
-       "windowRef": "reservationWindow",
-       "method": "start"
-     }
+     "derivedFrom": "temporalWindows.reservationWindow.open"
    }
 }
 ```
@@ -310,6 +294,30 @@ A reference primitive is a lightweight lookup that retrieves the value of a prev
 |`id`|String|Reference identifier|
 |`label`|String|Human readable label of the reference|
 |`value`|Any|The value of the reference|
+
+During booking evaluation, reference primitives are recorded in a lookup store called `refStore`. This way, they can be made available for other primitives, even across policies, so the whole booking maintains the same context.
+
+The `refStore` is populated in the order that references are made available. Some are directly available at the beginning of a booking evaluation stage, others are derived/evaluated and available at the end of that stage. Each stage should have access to the references resolved in the preceding stages. The approximate ordering of stages follows:
+
+1. User refs: information related to the user making the booking 
+2. Inventory: information related to the inventory the user has selected for the booking
+3. Anchors: temporal anchors that are inherently defined by the inventory selected (`arrivalDate`, `departureDate`, etc)
+4. Windows: temporal windows that are derived from the previously calculated anchors.
+5. Dependency Loop: Some temporal anchors & windows are derived from others. This stage loops through unresolved windows and anchors and resolves dependent ones. The looping stops when all dependencies have been resolved, or nothing new is evaluated during the loop.
+6. PartyCategories: Counts of people and equipment classes defined by the party policy and provided by the user when they declare their party breakdown
+7. PartyGroups: Aggregates of party counts defined by the party policy
+8. Fees: Fee schedule defined in the fee policy
+
+### RefStore
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`user`|[ReferencePrimitive]|Reference primitives related to the user making the booking|
+|`inventory`|[ReferencePrimitive]|Reference primitives related to the booking inventory|
+|`anchors`|[ReferencePrimitive]|Reference primitives that are temporal anchors (ISO 8601 timestamps)|
+|`windows`|[ReferencePrimitive]|Reference primitives that are temporal windows (contain open and close ISO 8601 timestamps)|
+|`partyCategories`|[ReferencePrimitive]|Reference primitives that are first-order party breakdown classes (people AND equipment)|
+|`partyGroups`|[ReferencePrimitive]|Reference primitives that are second-order party aggregations (groups of `partyCategories`)|
+|`fees`|[ReferencePrimitive]|Reference primitives that are fees|
 
 # How Primitives Compose into Policy Schemas
 
