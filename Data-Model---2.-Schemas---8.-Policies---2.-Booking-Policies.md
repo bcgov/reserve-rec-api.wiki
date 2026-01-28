@@ -20,6 +20,7 @@ Booking policies simultaneously govern two major system behaviours:
 |`isChangeable`|Boolean|Whether or not changes are allowed to bookings that inherit this policy|
 |`isCancellable`|Boolean|Whether or not cancellations are allowed on bookings that inherit this policy|
 |`anchorRefs`|[ReferencePrimitive]|A collection of temporal anchor Reference Primitives that will be used in the policy|
+|`temporalAnchors`|[TemporalAnchors]|A collection of TemporalAnchors used in this policy|
 |`temporalWindows`|[TemporalWindow]|A collection of TemporalWindows used in the policy|
 |`minDays`|Number|Minimum number of days that a booking must span|
 |`maxDays`|Number|Maximum number of days that a booking can span|
