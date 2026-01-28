@@ -63,7 +63,6 @@ Property|Type|Description  
 `anchorRef`| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted.| 
 `useAnchorTime`|Boolean|If true, chop `anchorRef` time of day before evaluation, and reapply after. Defaults to '00:00:00'|
 `duration`|TemporalDuration|The duration to apply to the `initialDate` to get `initialDateTime`|
-`direction`|String|`"before" | "after"`|
 `timeOfDay`|Time| Time-of-day offset applied to the calendar date to get a  timestamp. Overrides `useAnchorTime`|
 
 ### Time
@@ -112,6 +111,7 @@ Duration rules allow the system to express constraints that depend on how long s
 Schema
 ```js
 TemporalDuration {
+  direction: string  // "before | after"
   // At least one field must be present.
   years?: number;    // integer ≥ 0
   months?: number;   // integer ≥ 0
@@ -122,7 +122,7 @@ TemporalDuration {
   seconds?: number;  // integer ≥ 0
 }
 ```
-- All fields are optional, but at least one must be provided.
+- All fields are optional, but at least one must be provided (`direction` exempt).
 - All values must be non‑negative integers.
 - Durations are not normalized (e.g., { months: 4 } stays as 4 months, not 120 days).
 
@@ -159,8 +159,7 @@ Example: This TemporalWindow describes a time block from 7am on the day four mon
   "label": "Discoverability Window",
   "open": {
     "anchorRef": "arrivalDate",
-    "duration": { "months": 4 },
-    "direction": "before",
+    "duration": { "months": 4, "direction": "before" },
     "timeOfDay": { "hour": 7 }
   },
   "close": {
