@@ -212,7 +212,7 @@ An operand may be a constant numerical value, or a value taken from `evaluationC
 
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
-|`type`|String|"constant | field"|
+|`type`|String|`constant | field`|
 |`value`|Any|A constant numerical value, or the name of the field to resolve|
 
 ### Arithmetic Operator
