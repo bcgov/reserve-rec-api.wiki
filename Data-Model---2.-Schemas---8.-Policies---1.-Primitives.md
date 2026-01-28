@@ -204,16 +204,16 @@ Example: Special event pricing applies only if the entire stay covers July 1–3
 
 ## Arithmetic Primitive
 
-A linear sequence of numerical operands and operators evaluated left-to-right. They are structured as array with an odd number of indices. Each odd numbered index is an [operand](#operands) and each even-numbered index is an [operator](#operators). Starting from the first operand, each pair of following `[operator, operand]` is applied in order until the array has been traversed, resulting in a final number. 
+A linear sequence of numerical operands and operators evaluated left-to-right. They are structured as array with an odd number of indices. Each odd numbered index is an [operand](#operands) and each even-numbered index is an [operator](#operators). Starting from the first operand, each pair of following `[operator, operand]` is applied in order until the array has been traversed, resolving in a final number. 
 
 ### Operand
 
-An operand may be a constant numerical value, or a value taken from `evaluationContext` that resolves to a number.
+An operand may be a constant numerical value, or a value taken from `evaluationContext` that resolves to a number, or a nested ArithmeticPrimitive expression that resolves to number.
 
 | **Property**        | **Type**            | **Description** |
 |---------------------|---------------------|-----------------|
-|`type`|String|`constant`, `field`|
-|`value`|Any|A constant numerical value, or the name of the field to resolve|
+|`type`|String|`constant`, `field`, `expression`|
+|`value`|Any|A constant numerical value, or the name of the field to resolve, or another ArithmeticPrimitive|
 
 ### Arithmetic Operator
 ```js
