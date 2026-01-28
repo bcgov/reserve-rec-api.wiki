@@ -30,36 +30,30 @@ Anchors should resolve to either a calendar date (YYYY-MM-DD) or a single ISO 86
 ### Evaluation procedure
 1. Resolve the initial calendar date
 
-The anchor begins by looking at the `anchorRef` property. This must reference a temporal anchor from the `refStore`. The `anchorRef` resolves to a calendar date known as the `initialDate`. If the reference is a timestamp, the calendar date is chopped from the timestamp:
+The anchor begins by looking at the `anchorRef` property. This must reference a temporal anchor from the `refStore`. The `anchorRef` resolves to a calendar date. If the reference is a timestamp, the calendar date is chopped from the timestamp:
 
 > `2026-01-27T14:58:03-08:00` becomes 2026-01-27
 
 If `anchorRef` cannot be resolved because the value in `refStore` does not exist, the resolution is skipped (see [reference primitive dependency loops](#reference-primitive).
 
-If there are no other fields in the anchor, the anchor is resolved as a calendar date (`initialDate`) and stored.
+If there are no other fields in the anchor, the anchor is resolved as a calendar date and stored.
 
-2. Apply initial time of day offset
+2. Apply the duration in the temporal direction
 
-If the anchor contains an `initTimeOfDay` field, apply the time of day offset to the `initialDate`, resulting in an `initialDateTime`.
+If the anchor contains a `duration` and a `direction`, apply the duration to the `initialDate` in the temporal direction of `direction`. The result is a calendar date.
 
-If there are no other fields in the anchor, the anchor is resolved as an ISO 8601 timestamp (`initialDateTime`) and stored.
+If there is no `timeOfDay` field in the anchor, the anchor is resolved as calendar date and stored.
 
-3. Apply the duration in the temporal direction
+3. Apply time of day offset
 
-If the anchor contains a `duration` and a `direction`, apply the duration to the `initialDate` (or `initialDateTime`, though an initial time of day offset is usually unnecessary when a duration is applied) in the temporal direction of `direction`. The resulting calendar date is the `finalDate`. If the reference is a timestamp, the calendar date is chopped from the timestamp.
+If the anchor contains a `timeOfDay` field, apply the time of day offset to the running calculated date (this may be from step 1, or step 2 if there was a duration applied).The result is an ISO 8601 timestamp, with the timezone set to whatever the policy's `timezone` is.
 
-If there is no `finalTimeOfDay` field in the anchor, the anchor is resolved as calendar date (`finalDate`) and stored.
-
-4. Apply final time of day offset
-
-If the anchor contains a `finalTimeOfDay` field, apply the time of day offset to the `finalDate`, resulting in a `finalDateTime`.
-
-The anchor (`finalDateTime`) is resolved as an ISO 8601 timestamp and stored.
+The anchor is resolved as an ISO 8601 timestamp and stored.
 
 The order of operations is important when calculating temporal windows, so as to make the result deterministic.
 
 This order is crucial to avoid temporal nondeterminism:
-- Applying `finalInstant` time-of-day calculation before duration math can cause the result to shift by 1 hour over daylight savings transitions.
+- Applying time-of-day calculation before duration math can cause the result to shift by 1 hour over daylight savings transitions.
 - Performing duration math in UTC may not respect daylight savings transitions in certain timezones. 
 - All calculations must occur in the same timezone.
 
@@ -67,10 +61,9 @@ This order is crucial to avoid temporal nondeterminism:
 Property|Type|Description  
 -- | -- |  --
 `anchorRef`| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted.| 
-`initTimeOfDay` |Time| Time-of-day offset applied to the anchor. Defaults to 00:00 if omitted|
 `duration`|TemporalDuration|The duration to apply to the `initialDate` to get `initialDateTime`|
 `direction`|String|`"before" | "after"`|
-`finalTimeOfDay`|Time| Time-of-day offset applied to the `finalDate` to get a `finalDateTime`|
+`timeOfDay`|Time| Time-of-day offset applied to the calendar date to get a  timestamp.|
 
 ### Time
 ```js
