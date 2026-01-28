@@ -34,7 +34,9 @@ When a user successfully requests and holds inventory, a booking is started and 
 
 As a booking policy is evaluated, the following properties will be added to the `refStore`:
 - all reference primitives from `anchorRefs` can be added to `refStore.anchors`.
-- all temporal windows from `temporalWindows` can be added to `refStore.windows`. Each window generates two temporal anchor references: `refStore.windows.<windowId>.open` and `refStore.windows.<windowId>.close`.
+- all resolvable temporal anchors from `temporalAnchors` can be added to `refStore.anchors`.
+- all resolvable temporal windows from `temporalWindows` can be added to `refStore.windows`. Each window generates two temporal anchor references: `refStore.windows.<windowId>.open` and `refStore.windows.<windowId>.close`.
+- The process loops through `temporalAnchors` and `temporalWindows` until all are resolved and added to `refStore`.
 
 ### Example: Backcountry Registrations
 ```json
@@ -73,13 +75,13 @@ As a booking policy is evaluated, the following properties will be added to the 
       "label": "Discovery Window",
       "open": {
         "anchorRef": "anchors.startDate",
-        "initTimeOfDay": {
+        "timeOfDay": {
           "hour": 7
         }
       },
       "close": {
         "anchorRef": "anchors.endDate",
-        "initTimeOfDay": {
+        "timeOfDay": {
           "hour": 23,
           "minute": 59
         }
@@ -91,16 +93,16 @@ As a booking policy is evaluated, the following properties will be added to the 
       "open": {
         "anchorRef": "anchors.arrivalDate",
         "duration": {
+          "direction": "before",
           "weeks": 2
         },
-        "direction": "before",
-        "finalTimeOfDay": {
+        "timeOfDay": {
           "hour": 7
         }
       },
       "close": {
         "anchorRef": "anchors.arrivalDate",
-        "initTimeOfDay": {
+        "timeOfDay": {
           "hour": 20
         }
       }
@@ -110,13 +112,13 @@ As a booking policy is evaluated, the following properties will be added to the 
       "label": "Check-In Window",
       "open": {
         "anchorRef": "anchors.arrivalDate",
-        "initTimeOfDay": {
+        "timeOfDay": {
           "hour": 0
         }
       },
       "close": {
         "anchorRef": "anchors.departureDate",
-        "initTimeOfDay": {
+        "timeOfDay": {
           "hour": 23,
           "minute": 59
         }
@@ -133,42 +135,49 @@ As a booking policy is evaluated, the following properties will be added to the 
 ### Example: Frontcountry Camping - Rolling Reservation Window
 ```json
 {
-  "pk": "policy::booking::102",
+  "pk": "policy::booking::101",
   "sk": "v1",
   "schema": "policy",
-  "globalId": "8f3c132b-44e2-24a3-fd0e-sdf4fg17e9d11",
+  "globalId": "8f3c1c2b-4b8e-4a9f-9f0e-2c4c1f7e9d11",
   "policyType": "booking",
-  "policyId": 102,
-  "identifier": 102,
+  "policyId": 101,
+  "identifier": 101,
   "policyIdVersion": 1,
-  "displayName": "Standard Frontcountry Camping Policy",
-  "description": "Defines booking, visibility, and stay requirements for standard frontcountry camping experiences. Froncountry camping experiences are available on a three month rolling window. New reservations become available at 7am PT daily. Most parks lack connectivity, so reservations can only be made up to 8pm 2 days in advance of the visitor's arrival date. A restricted booking window of 1 day applies. Changes and cancellations are allowed within the appropriate windows.",
+  "displayName": "Standard Backcountry Registration Policy",
+  "description": "Defines booking, visibility, and stay requirements for standard backcountry registration experiences. Backcountry registration permits are available up to two weeks before your planned arrival date. You can register between 7am PT on the first day of this two week period up until 8pm on your arrival date.",
   "defaultTimezone": "America/Vancouver",
-  "isChangeable": true,
-  "isCancellable": true,
+  "isChangeable": false,
+  "isCancellable": false,
+  "anchorRefs": [
+    {
+      "id": "startDate",
+      "label": "Season Start Date",
+      "type": "date",
+      "value": "2026-01-01"
+    },
+    {
+      "id": "endDate",
+      "label": "Season End Date",
+      "type": "date",
+      "value": "2026-12-31"
+    }
+  ],
+  "temporalAnchors": [],
   "temporalWindows": [
     {
       "id": "discoveryWindow",
       "label": "Discovery Window",
       "open": {
-        "anchorRef": {
-          "ref": "fixedDate",
-          "type": "direct",
-          "fixedDate": "2026-01-01",
-          "anchorOffset": {
-            "hour": 7
-          }
+        "anchorRef": "anchors.startDate",
+        "timeOfDay": {
+          "hour": 7
         }
       },
       "close": {
-        "anchorRef": {
-          "ref": "fixedDate",
-          "type": "direct",
-          "fixedDate": "2026-12-31",
-          "anchorOffset": {
-            "hour": 23,
-            "minute": 59
-          }
+        "anchorRef": "anchors.endDate",
+        "timeOfDay": {
+          "hour": 23,
+          "minute": 59
         }
       }
     },
@@ -176,27 +185,17 @@ As a booking policy is evaluated, the following properties will be added to the 
       "id": "reservationWindow",
       "label": "Reservation Window",
       "open": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate"
-        },
+        "anchorRef": "anchors.arrivalDate",
         "duration": {
-          "months": 3
+          "direction": "before",
+          "weeks": 2
         },
-        "direction": "before",
         "timeOfDay": {
           "hour": 7
         }
       },
       "close": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate"
-        },
-        "duration": {
-          "days": 2
-        },
-        "direction": "before",
+        "anchorRef": "anchors.arrivalDate",
         "timeOfDay": {
           "hour": 20
         }
@@ -206,112 +205,16 @@ As a booking policy is evaluated, the following properties will be added to the 
       "id": "checkInWindow",
       "label": "Check-In Window",
       "open": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate",
-          "anchorOffset": {
-            "hour": 13
-          }
-        }
-      },
-      "close": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "departureDate",
-          "anchorOffset": {
-            "hour": 11
-          }
-        }
-      }
-    },
-    {
-      "id": "noShowWindow",
-      "label": "No-Show Window",
-      "open": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "beginningOfTime"
-        }
-      },
-      "close": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate",
-          "anchorOffset": {
-            "hour": 11
-          }
-        },
-        "duration": {
-          "days": 1
-        },
-        "direction": "after",
+        "anchorRef": "anchors.arrivalDate",
         "timeOfDay": {
-          "hour": 11
-        }
-      }
-    },
-    {
-      "id": "restrictedBookingWindow",
-      "label": "Restricted Booking Window",
-      "open": {
-        "anchorRef": {
-          "type": "derived",
-          "derivedFrom": {
-            "windowRef": "reservationWindow",
-            "method": "start"
-          }
-        },
-        "close": {
-          "anchorRef": {
-            "type": "derived",
-            "derivedFrom": {
-              "windowRef": "reservationWindow",
-              "method": "start"
-            }
-          },
-          "duration": {
-            "hours": 24
-          },
-          "direction": "after"
-        }
-      }
-    },
-    {
-      "id": "changeWindow",
-      "label": "Change Window",
-      "open": {
-        "anchorRef": {
-          "ref": "beginningOfTime",
-          "type": "direct"
-        },
-        "close": {
-          "anchorRef": {
-            "type": "direct",
-            "ref": "arrivalDate"
-          },
-          "duration": {
-            "days": 2
-          },
-          "direction": "before"
-        }
-      }
-    },
-    {
-      "id": "cancellationWindow",
-      "label": "Cancellation Window",
-      "open": {
-        "anchorRef": {
-          "ref": "beginningOfTime",
-          "type": "direct"
+          "hour": 0
         }
       },
       "close": {
-        "anchorRef": {
-          "type": "direct",
-          "ref": "arrivalDate"
-        },
+        "anchorRef": "anchors.departureDate",
         "timeOfDay": {
-          "hour": 20
+          "hour": 23,
+          "minute": 59
         }
       }
     }
@@ -319,7 +222,7 @@ As a booking policy is evaluated, the following properties will be added to the 
   "minDays": 1,
   "maxDays": 14,
   "minDailyInventory": 1,
-  "maxDailyInventory": 1
+  "maxDailyInventory": 10
 }
 ```
 
@@ -339,29 +242,36 @@ As a booking policy is evaluated, the following properties will be added to the 
   "defaultTimezone": "America/Vancouver",
   "isChangeable": false,
   "isCancellable": true,
+  "anchorRefs": [
+    {
+      "id": "startDate",
+      "label": "Season Start Date",
+      "type": "date",
+      "value": "2026-01-01"
+    },
+    {
+      "id": "endDate",
+      "label": "Season End Date",
+      "type": "date",
+      "value": "2026-12-31"
+    }
+  ],
+  "temporalAnchors": [],
   "temporalWindows": [
     {
       "id": "discoveryWindow",
       "label": "Discovery Window",
       "open": {
-        "anchorRef": {
-          "ref": "fixedDate",
-          "type": "direct",
-          "fixedDate": "2026-01-01",
-          "anchorOffset": {
-            "hour": 7
-          }
+        "anchorRef": "anchors.startDate",
+        "timeOfDay": {
+          "hour": 7
         }
       },
       "close": {
-        "anchorRef": {
-          "ref": "fixedDate",
-          "type": "direct",
-          "fixedDate": "2026-12-31",
-          "anchorOffset": {
-            "hour": 23,
-            "minute": 59
-          }
+        "anchorRef": "anchors.endDate",
+        "timeOfDay": {
+          "hour": 23,
+          "minute": 59
         }
       }
     },
@@ -369,25 +279,19 @@ As a booking policy is evaluated, the following properties will be added to the 
       "id": "reservationWindow",
       "label": "Reservation Window",
       "open": {
-        "anchorRef": {
-          "ref": "arrivalDate",
-          "type": "direct"
-        },
+        "anchorRef": "anchors.arrivalDate",
         "duration": {
+          "direction": "before",
           "days": 2
         },
-        "direction": "before",
         "timeOfDay": {
           "hour": 7
         }
       },
       "close": {
-        "anchorRef": {
-          "ref": "arrivalDate",
-          "type": "direct",
-          "anchorOffset": {
-            "hour": 12
-          }
+        "anchorRef": "anchors.arrivalDate",
+        "timeOfDay": {
+          "hour": 12
         }
       }
     },
@@ -395,21 +299,15 @@ As a booking policy is evaluated, the following properties will be added to the 
       "id": "checkInWindow",
       "label": "Check-In Window",
       "open": {
-        "anchorRef": {
-          "ref": "arrivalDate",
-          "type": "direct",
-          "anchorOffset": {
-            "hour": 7
-          }
+        "anchorRef": "anchors.arrivalDate",
+        "timeOfDay": {
+          "hour": 7
         }
       },
       "close": {
-        "anchorRef": {
-          "ref": "arrivalDate",
-          "type": "direct",
-          "anchorOffset": {
-            "hour": 12
-          }
+        "anchorRef": "anchors.arrivalDate",
+        "timeOfDay": {
+          "hour": 12
         }
       }
     },
@@ -417,18 +315,13 @@ As a booking policy is evaluated, the following properties will be added to the 
       "id": "cancellationWindow",
       "label": "Cancellation Window",
       "open": {
-        "anchorRef": {
-          "ref": "beginningOfTime",
-          "type": "direct"
-        }
+        "anchorRef": "anchors.reservationDateTime",
+        "useAnchorTime": true
       },
       "close": {
-        "anchorRef": {
-          "ref": "arrivalDate",
-          "type": "direct",
-          "anchorOffset": {
-            "hour": 12
-          }
+        "anchorRef": "anchors.arrivalDate",
+        "timeOfDay": {
+          "hour": 12
         }
       }
     }
