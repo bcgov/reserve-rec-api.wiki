@@ -18,9 +18,9 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
-|`partyGroups`|[String]|List semantic groups that can be used to gather similar PartyCategory items in `compositionRule` calculations|
+|`partyGroups`|[ReferencePrimitive]|List semantic groups that can be used to gather similar PartyCategory items in `compositionRule` calculations|
 |`partyComposition`|[PartyCategory]|A list of categories of countable party units and their limits|
-|`compositionRules`|[CompositionRule]|(future state) Combinations of partyCompositions and equipmentCompositions that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
+|`compositionRules`|[EligibilityPrimitive]|(future state) Combinations of partyCompositions and partyGroups that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
 
 #### PartyCategory
 | **Property**        | **Type**            | **Description** |
@@ -33,60 +33,10 @@ They are composed from:
 |`min`|Number|Minimum number of units of this type|
 |`max`|Number|Maximum number of units of this type|
 
+Every entry in `partyGroups` is evaluated and resolves to a `refStore.partyGroups.<partyGroupId>`.
+Every entry in `partyCategories is evaluated and resolves to a `refStore.partyCategories.<partyCategoryId>`.
+
 CompositionRules: In a future state where the system handles frontcountry camping, there is a very specific allowable breakdown of party compositions involving the [number of adults to the number of youths](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf) in a single party.
-
-#### CompositionRule
-| **Property**        | **Type**            | **Description** |
-|---------------------|---------------------|-----------------|
-|`label`|String|Label that will be used to identify this rule|
-|`failMsg`|String|A helpful error message that can be displayed in the event of a rule failing|
-|`if`|[Expression]|Array of 'if' expressions, chained by AND|
-|`then`|[Expression]|Array of 'then' expressions, chained by AND|
-
-#### Expression
-| **Property**        | **Type**            | **Description** |
-|---------------------|---------------------|-----------------|
-|`lhs`|Operand|Lefthand side expression|
-|`op`|ComparisonOperator|Comparison operator|
-|`rhs`|Operand|Righthand side expression|
-
-#### Operand
-| **Property**        | **Type**            | **Description** |
-|---------------------|---------------------|-----------------|
-|`type`|String|Operand type: "constant", "category", or "group"|
-|`value`|Any|Operand value|
-
-#### ComparisonOperator
-```js
-comparisonOperators = [
- "eq",             // equal
- "neq",            // not equal
- "lt",             // less than
- "lte",            // less than or equal
- "gt",             // greater than
- "gte",            // greater than or equal
-]
-```
-A brief example:
-```js
-CompositionRules = [
-    {
-      "label": "Max 5 youths if there are 3 adults",                               // A human readable label for the rule
-      "failMsg": "You can have a maximum of 5 youths if you have 3 adults",        // A helpful error message that can be displayed in the event of a rule failing  
-      "if": [{                                                                     // array of 'if' expressions - chained by AND
-        "lhs": { "type": "category", "value": "adult" },                           // lefthand side operand
-        "op": "eq",                                                                // operator
-        "rhs": { "type": "constant", "value": 3 }                                  // righthand side operand
-      }],
-      "then": [{                                                                   // array of 'then' expressions - chained by AND
-        "lhs": { "type": "category", "value": "youth" },
-        "op": "lte",
-        "rhs": { "type": "constant", "value": 5 }
-      }]
-    }
-  ]
-}
-```
 
 ### Example: Day use pass (trail) breakdown
 This is a fictitious party policy for a trail. It enforces the following rules:
@@ -149,7 +99,7 @@ This is a fictitious party policy for a trail. It enforces the following rules:
   "compositionRules": [
     {
       "label": "At most 4 people per party",
-      "errorMsg": "You may have at most four (4) people in your party. Children 5 and under are not counted towards this limit.",
+      "failMsg": "You may have at most four (4) people in your party. Children 5 and under are not counted towards this limit.",
       "if": [],
       "then": [
         {
