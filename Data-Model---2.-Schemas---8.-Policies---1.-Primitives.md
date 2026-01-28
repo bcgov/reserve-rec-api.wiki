@@ -78,14 +78,11 @@ TimeOfDay = {
 ```js
 // Below are some possible ReferencePrimitive points for `anchorRrf`.
 TemporalAnchorEnum: {
-   "anchor.arrivalDate",         // The date of visitor arrival
-   "anchor.departureDate",       // The date of visitor departure
-   "anchor.reservationDate",     // The date the reservation is made
-   "anchor.fixedDate",           // An independent calendar date
-   "anchor.rangeStart",          // Product's `rangeStart` value
-   "anchor.rangeEnd",            // Product's `rangeEnd` value
-   "anchor.beginningOfTime",     // Anchor is the start of the Unix epoch, to be used for 'early as possible' cases - 1970-01-01T00:00:00Z
-   "anchor.endOfTime"            // Anchor is the end of ISO 8601 time representation, to be used for 'late as possible' cases - 9999-12-31T23:59:59Z
+   "anchors.arrivalDate",         // The date of visitor arrival
+   "anchors.departureDate",       // The date of visitor departure
+   "anchors.reservationDate",     // The date the reservation is made
+   "anchors.rangeStart",          // Product's `rangeStart` value
+   "anchors.rangeEnd",            // Product's `rangeEnd` value
 }
 ```
 
@@ -93,7 +90,7 @@ Example:
 ```json
 "temporalAnchor": {
    "anchorRef": 'arrivalDate',
-   "initTimeOfDay": {
+   "timeOfDay": {
       "hour": 7
    }
 }
@@ -163,11 +160,11 @@ Example: This TemporalWindow describes a time block from 7am on the day four mon
     "anchorRef": "arrivalDate",
     "duration": { "months": 4 },
     "direction": "before",
-    "finalTimeOfDay": { "hour": 7 }
+    "timeOfDay": { "hour": 7 }
   },
   "close": {
     "anchorRef": "arrivalDate",
-    "initTimeOfDay": { "hour": 23, "minute": 59 }
+    "timeOfDay": { "hour": 23, "minute": 59 }
   }
 }
 ```
