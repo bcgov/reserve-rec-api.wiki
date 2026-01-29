@@ -464,7 +464,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
               "value": "partyGroups.totalPeople"
             }
           ],
-          "op": "leq",
+          "op": "lte",
           "rhs": [
             {
               "type": "constant",
@@ -493,7 +493,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
               "value": 8
             }
           ],
-          "op": "leq",
+          "op": "lte",
           "rhs": [
             {
               "type": "field",
