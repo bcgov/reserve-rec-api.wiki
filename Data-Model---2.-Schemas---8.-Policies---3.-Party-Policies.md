@@ -493,7 +493,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
               "value": 8
             }
           ],
-          "op": "geq",
+          "op": "leq",
           "rhs": [
             {
               "type": "field",
