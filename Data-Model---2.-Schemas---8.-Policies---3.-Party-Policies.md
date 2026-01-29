@@ -18,8 +18,8 @@ They are composed from:
 |`policyIdVersion`|Number|Version of the policy this specific data item refers to|
 |`displayName`|String|Human‑readable name of the item.|
 |`description`|String|Optional descriptive text explaining the purpose or operational meaning of the item.|
-|`partyGroups`|[ReferencePrimitive]|List semantic groups that can be used to gather similar PartyCategory items in `compositionRule` calculations|
-|`partyComposition`|[PartyCategory]|A list of categories of countable party units and their limits|
+|`partyGroups`|[PartyGroup]|List semantic groups that can be used to gather similar PartyCategory items for `compositionRule` calculations|
+|`partyCategories`|[PartyCategory]|A list of categories of countable party units and their limits|
 |`compositionRules`|[EligibilityPrimitive]|(future state) Combinations of partyCompositions and partyGroups that are [allowed](https://nrs.objectstore.gov.bc.ca/kuwyyf/camping_fees_and_policies_supplement_113d76cb46.pdf)|
 
 #### PartyCategory
@@ -29,9 +29,15 @@ They are composed from:
 |`label`|String|Label that will be used in form fields to identify this category field|
 |`subLabel`|String|Sub-label that will be used in form fields to identify this category field|
 |`description`|String|Public-facing descriptive text explaining the category|
-|`groups`|[String]|PartyGroups the category belongs to, if any|
 |`min`|Number|Minimum number of units of this type|
 |`max`|Number|Maximum number of units of this type|
+
+### PartyGroup
+| **Property**        | **Type**            | **Description** |
+|---------------------|---------------------|-----------------|
+|`id`|String|A unique identifier for the category. Must be unique within the party policy|
+|`label`|String|Label that will be used in form fields to identify this category field|
+|`exp`|ArithmeticPrimitive|An expression that is used to calculate the numerical count of the group
 
 Every entry in `partyGroups` is evaluated and resolves to a `refStore.partyGroups.<partyGroupId>`.
 Every entry in `partyCategories is evaluated and resolves to a `refStore.partyCategories.<partyCategoryId>`.
@@ -44,97 +50,127 @@ This is a fictitious party policy for a trail. It enforces the following rules:
 - You must have at least one person considered an **adult** (adults + seniors)
 
 ```json
-{
-  "pk": "policy::party::101",
-  "sk": "v1",
-  "schema": "policy",
-  "globalId": "e123f456-7890-1a2b-3c4d-567890abcdef",
-  "policyType": "party",
-  "policyId": 101,
-  "identifier": 101,
-  "policyIdVersion": 1,
-  "displayName": "Standard Day Use Trail Party Policy",
-  "description": "Defines party limits for trail usage, people only. Children 5 and under are not counted towards party limits.",
-  "partyGroups": [
-    "people",
-    "adults"
-  ],
-  "partyComposition": [
-    {
-      "id": "adult",
-      "label": "Adult (16+ years)",
-      "groups": [
-        "adults",
-        "people"
-      ],
-      "min": 0,
-      "max": 4
-    },
-    {
-      "id": "senior",
-      "label": "Senior (65+ years)",
-      "groups": [
-        "adults",
-        "people"
-      ],
-      "min": 0,
-      "max": 4
-    },
-    {
-      "id": "youth",
-      "label": "Youth (6-15 years)",
-      "groups": [
-        "people"
-      ],
-      "min": 0,
-      "max": 3
-    },
-    {
-      "id": "child",
-      "label": "Child (5 years and under)",
-      "min": 0,
-      "max": 3
-    }
-  ],
-  "compositionRules": [
-    {
-      "label": "At most 4 people per party",
-      "failMsg": "You may have at most four (4) people in your party. Children 5 and under are not counted towards this limit.",
-      "if": [],
-      "then": [
-        {
-          "lhs": {
-            "type": "group",
-            "value": "people"
+  {
+    "pk": "policy::party::101",
+    "sk": "v1",
+    "schema": "policy",
+    "globalId": "e123f456-7890-1a2b-3c4d-567890abcdef",
+    "policyType": "party",
+    "policyId": 101,
+    "identifier": 101,
+    "policyIdVersion": 1,
+    "displayName": "Standard Day Use Trail Party Policy",
+    "description": "Defines party limits for trail usage, people only. Children 5 and under are not counted towards party limits.",
+    "partyGroups": [
+      {
+        "id": "totalPeople",
+        "label": "Total people",
+        "exp": [
+          {
+            "type": "field",
+            "ref": "partyCategories.adult"
           },
-          "op": "leq",
-          "rhs": {
-            "type": "constant",
-            "value": 4
-          }
-        }
-      ]
-    },
-    {
-      "label": "At least 1 adult per party",
-      "errorMsg": "You must have at least one (1) adult per party.",
-      "if": [],
-      "then": [
-        {
-          "lhs": {
-            "type": "group",
-            "value": "adults"
+          {
+            "op": "add"
           },
-          "op": "geq",
-          "rhs": {
-            "type": "constant",
-            "value": 1
+          {
+            "type": "field",
+            "ref": "partyCategories.senior"
+          },
+          {
+            "op": "add"
+          },
+          {
+            "type": "field",
+            "ref": "partyCategories.youth"
           }
-        }
-      ]
-    }
-  ]
-}
+        ]
+      },
+      {
+        "id": "totalAdults",
+        "label": "Total adults (16+)",
+        "exp": [
+          {
+            "type": "field",
+            "ref": "partyCategories.adult"
+          },
+          {
+            "op": "add"
+          },
+          {
+            "type": "field",
+            "ref": "partyCategories.senior"
+          }
+        ]
+      }
+    ],
+    "partyCategories": [
+      {
+        "id": "adult",
+        "label": "Adult (16+ years)",
+        "min": 0,
+        "max": 4
+      },
+      {
+        "id": "senior",
+        "label": "Senior (65+ years)",
+        "min": 0,
+        "max": 4
+      },
+      {
+        "id": "youth",
+        "label": "Youth (6-15 years)",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "id": "child",
+        "label": "Child (5 years and under)",
+        "min": 0,
+        "max": 3
+      }
+    ],
+    "compositionRules": [
+      {
+        "label": "At most 4 people per party",
+        "failMsg": "You may have at most four (4) people in your party. Children 5 and under are not counted towards this limit.",
+        "if": [],
+        "then": [
+          {
+            "lhs": [
+              {
+                "type": "field",
+                "value": "partyGroups.totalPeople"
+              }
+            ],
+            "op": "leq",
+            "rhs": {
+              "type": "constant",
+              "value": 4
+            }
+          }
+        ]
+      },
+      {
+        "label": "At least 1 adult per party",
+        "errorMsg": "You must have at least one (1) adult per party.",
+        "if": [],
+        "then": [
+          {
+            "lhs": {
+              "type": "field",
+              "value": "partyGroups.totalAdults"
+            },
+            "op": "geq",
+            "rhs": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
 ```
 
 ### Example: Camping party size breakdown for frontcountry campgrounds.
@@ -345,3 +381,128 @@ The party size rules that apply to frontcountry are outlined in [this document](
   ]
 }
 ``` 
+
+### Example: Party Policy for Group Camping - Driftwood Bay in Strathcona
+```json
+{
+  "pk": "policy::party::104",
+  "sk": "v1",
+  "schema": "policy",
+  "globalId": "e123f456-7890-1a2b-3c4d-567890abcdef",
+  "policyType": "party",
+  "policyId": 104,
+  "identifier": 104,
+  "policyIdVersion": 1,
+  "displayName": "Driftwood Bay Regular Group Camping Party Policy",
+  "description": "Defines party limits for regular group camping at Strathcona - Driftwood Bay. Youth group camping is handled under a separate policy.",
+  "partyGroups": [
+    {
+      "id": "totalPeople",
+      "label": "Total people",
+      "exp": [
+        {
+          "type": "field",
+          "ref": "partyCategories.adult"
+        },
+        {
+          "op": "add"
+        },
+        {
+          "type": "field",
+          "ref": "partyCategories.youth"
+        }
+      ]
+    },
+    {
+      "id": "youthsAndChildren",
+      "label": "Youths and Children",
+      "exp": [
+        {
+          "type": "field",
+          "ref": "partyCategories.youth"
+        },
+        {
+          "op": "add"
+        },
+        {
+          "type": "field",
+          "ref": "partyCategories.child"
+        }
+      ]
+    }
+  ],
+  "partyCategories": [
+    {
+      "id": "adult",
+      "label": "Adult (16+ years)",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "youth",
+      "label": "Youth (6-15 years)",
+      "min": 0,
+      "max": 87
+    },
+    {
+      "id": "child",
+      "label": "Child (6 years and under)",
+      "min": 0,
+      "max": 87
+    }
+  ],
+  "compositionRules": [
+    {
+      "label": "At most 100 people per party",
+      "errorMsg": "You may have at most one-hundred (100) people in your party. Children 6 and under are not counted towards this limit.",
+      "if": [],
+      "then": [
+        {
+          "lhs": [
+            {
+              "type": "field",
+              "value": "partyGroups.totalPeople"
+            }
+          ],
+          "op": "leq",
+          "rhs": [
+            {
+              "type": "constant",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "At least 1 adult per eight youths",
+      "errorMsg": "You must have at least one (1) adult per eight (8) youths.",
+      "if": [],
+      "then": [
+        {
+          "lhs": [
+            {
+              "type": "field",
+              "value": "partyCategories.youth"
+            },
+            {
+              "op": "div"
+            },
+            {
+              "type": "constant",
+              "value": 8
+            }
+          ],
+          "op": "geq",
+          "rhs": [
+            {
+              "type": "field",
+              "value": "partyCategories.adult"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
