@@ -143,7 +143,7 @@ This is a fictitious party policy for a trail. It enforces the following rules:
                 "value": "partyGroups.totalPeople"
               }
             ],
-            "op": "leq",
+            "op": "lte",
             "rhs": {
               "type": "constant",
               "value": 4
@@ -161,7 +161,7 @@ This is a fictitious party policy for a trail. It enforces the following rules:
               "type": "field",
               "value": "partyGroups.totalAdults"
             },
-            "op": "geq",
+            "op": "gte",
             "rhs": {
               "type": "constant",
               "value": 1
@@ -286,7 +286,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
             "type": "group",
             "value": "people"
           },
-          "op": "leq",
+          "op": "lte",
           "rhs": {
             "type": "constant",
             "value": 8
@@ -304,7 +304,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
             "type": "group",
             "value": "adults"
           },
-          "op": "geq",
+          "op": "gte",
           "rhs": {
             "type": "constant",
             "value": 1
@@ -322,7 +322,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
             "type": "group",
             "value": "adults"
           },
-          "op": "leq",
+          "op": "lte",
           "rhs": {
             "type": "constant",
             "value": 4
@@ -340,7 +340,7 @@ The party size rules that apply to frontcountry are outlined in [this document](
             "type": "group",
             "value": "vehicles"
           },
-          "op": "leq",
+          "op": "lte",
           "rhs": {
             "type": "constant",
             "value": 2
