@@ -60,7 +60,7 @@ This order is crucial to avoid temporal nondeterminism:
 ### Temporal Anchor
 Property|Type|Description  
 -- | -- |  --
-`anchorRef`| ReferencePrimitive | The reference point used for time calculations. Determines how windows and durations are interpreted.| 
+`anchorRef`| String| The id of the reference point used for time calculations. Determines how windows and durations are interpreted.| 
 `useAnchorTime`|Boolean|If true, chop `anchorRef` time of day before evaluation, and reapply after. Defaults to '00:00:00'|
 `duration`|TemporalDuration|The duration to apply to the `initialDate` to get `initialDateTime`|
 `timeOfDay`|Time| Time-of-day offset applied to the calendar date to get a  timestamp. Overrides `useAnchorTime`|
